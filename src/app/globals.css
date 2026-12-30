@@ -1,0 +1,139 @@
+@import "tailwindcss";
+
+@theme {
+  --color-murekkep: #1e1426;
+  --color-kagit: #e7ece4;
+  --color-kagit-koyu: #d3dcd0;
+  --color-erguvan: #7b1e5e;
+  --color-erguvan-acik: #f0b8dc;
+  --color-bakir: #3f7a70;
+  --color-kor: #b3380f;
+  --font-gotik: "Grenze Gotisch Variable", "Grenze", serif;
+  --font-metin: "Grenze", Georgia, serif;
+  --text-kucuk: 1.0625rem;
+  --text-govde: 1.375rem;
+  --text-tanri: clamp(2.75rem, 5.6vw, 6rem);
+  --text-baslik: clamp(3rem, 8vw, 8.5rem);
+}
+
+:root {
+  color-scheme: light;
+  background: #dcd9c2;
+}
+
+/* Site tek ekrandır: sayfa kaymaz, kaydırma çubuğu da yoktur */
+html,
+body {
+  height: 100%;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+/* Yazı büyütülürse ya da ekran çok küçükse içerik yine ulaşılabilir kalsın; çubuk görünmez */
+.tek-ekran {
+  height: 100dvh;
+  overflow: hidden auto;
+  scrollbar-width: none;
+}
+.tek-ekran::-webkit-scrollbar {
+  display: none;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  font-family: var(--font-metin);
+  font-size: var(--text-govde);
+  line-height: 1.38;
+  color: var(--color-murekkep);
+  background: var(--color-kagit);
+}
+
+::selection {
+  background: var(--color-erguvan);
+  color: var(--color-kagit);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-erguvan);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+.is-night :focus-visible {
+  outline-color: var(--color-erguvan-acik);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-gotik);
+  line-height: 0.92;
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+.bag {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
+  transition: text-decoration-color 160ms;
+}
+.bag:hover {
+  text-decoration-color: currentColor;
+}
+
+/* Tek düğme dili: kâğıt etiket */
+.dugme {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.35rem 1.2rem 0.45rem;
+  font-size: 1.25rem;
+  font-weight: 500;
+  line-height: 1.1;
+  color: var(--color-kagit);
+  background: var(--color-murekkep);
+  cursor: pointer;
+  transition:
+    background-color 160ms,
+    color 160ms,
+    translate 120ms;
+}
+.dugme:hover:not(:disabled) {
+  background: var(--color-erguvan);
+}
+.dugme:active:not(:disabled) {
+  translate: 0 2px;
+}
+.dugme:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.dugme.bos {
+  color: inherit;
+  background: transparent;
+  box-shadow: inset 0 0 0 2px currentColor;
+}
+.dugme.bos:hover:not(:disabled),
+.dugme.bos:is([aria-pressed="true"], [aria-selected="true"]) {
+  color: var(--color-kagit);
+  background: var(--color-erguvan);
+  box-shadow: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
