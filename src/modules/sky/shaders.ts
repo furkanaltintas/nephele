@@ -10,7 +10,8 @@ void main(){
  * 1. geçiş (düşük çözünürlük): dört bulut türünün biçimi.
  * Çıktı: r = ton (0 gölge, 1 ışık), g = yoğunluk, b = yağmur ve parıltı
  */
-export const CLOUD_FRAG = /* glsl */ `#version 300 es
+const cloudFrag = (all: boolean) => /* glsl */ `#version 300 es
+#define ALL ${all ? 1 : 0}
 precision highp float;
 out vec4 outColor;
 uniform vec2 uRes;
@@ -88,6 +89,7 @@ vec2 cirrus(vec2 p){
   return vec2(0.72 + 0.28 * strands, clamp(d * (0.9 + uBands.z * 0.4), 0.0, 1.0));
 }
 
+#if ALL
 vec2 stratus(vec2 p){
   vec2 q = p + vec2(uTime * 0.012, 0.0);
   float wave = sin(q.y * 34.0 + fbm(q * vec2(1.3, 3.0)) * 9.0 + uTime * 0.25);
@@ -133,6 +135,8 @@ vec2 mackerel(vec2 p){
   return vec2(clamp(0.62 + (c - l) * 0.95, 0.0, 1.0), a);
 }
 
+#endif
+
 void main(){
   vec2 p = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
   vec2 pp = p + uPointer * 0.02;
@@ -142,13 +146,16 @@ void main(){
   // Ağırlıklı karışım: komşu iki tür arasında yumuşak geçer
   if (uKind.x > 0.01) { vec2 c = cirrus(pp);  acc += vec2((c.x - 0.6) * c.y, c.y) * uKind.x; w += uKind.x; }
   if (uKind.y > 0.01) { vec2 c = cumulus(pp); acc += vec2((c.x - 0.6) * c.y, c.y) * uKind.y; w += uKind.y; }
+  float shine = 0.0;
+#if ALL
   if (uKind.z > 0.01) { vec2 c = stratus(pp); acc += vec2((c.x - 0.6) * c.y, c.y) * uKind.z; w += uKind.z; }
   if (uKind.w > 0.01) { vec2 c = nimbus(pp);  acc += vec2((c.x - 0.6) * c.y, c.y) * uKind.w; w += uKind.w; }
-  float shine = 0.0;
   if (uHigh.x > 0.01) { vec3 c = veil(pp);     acc += vec2((c.x - 0.6) * c.y, c.y) * uHigh.x; shine = c.z * uHigh.x; }
   if (uHigh.y > 0.01) { vec2 c = mackerel(pp); acc += vec2((c.x - 0.6) * c.y, c.y) * uHigh.y; }
+#endif
   float tone = acc.x, dens = clamp(acc.y, 0.0, 1.0);
 
+#if ALL
   // Hera buluta dönüşür: portrenin ışığı bulutun biçimini belirler
   float ghost = 0.0;
   if (uPortrait > 0.001) {
@@ -166,7 +173,10 @@ void main(){
     dens = mix(dens, 1.0, ghost);
   }
 
+#endif
+
   float rain = 0.0;
+#if ALL
   if (uRain > 0.001) {
     for (int i = 0; i < 2; i++) {
       float k = float(i);
@@ -179,8 +189,12 @@ void main(){
     }
     rain *= uRain * (0.55 + uLevel * 0.7);
   }
+#endif
   outColor = vec4(clamp(tone, 0.0, 1.0), dens, clamp(rain + shine, 0.0, 1.0), 1.0);
 }`;
+/** Açılışta yalnızca saçak ve küme görünür; bu sürüm çok daha çabuk derlenir. */
+export const FIRST_CLOUD_FRAG = cloudFrag(false);
+export const CLOUD_FRAG = cloudFrag(true);
 
 /** 2. geçiş (tam çözünürlük): renk ve oyma baskı çizgileri. Çizgiler sesle dalgalanır. */
 export const PRINT_FRAG = /* glsl */ `#version 300 es

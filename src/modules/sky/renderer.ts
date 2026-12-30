@@ -1,7 +1,11 @@
 import { bindTexture, compilePrograms, createContext, loadImage, textureFromImage, type GL, type Program } from "@/lib/gl";
 import type { Bands } from "@/modules/audio/bands";
+import { compiled, SceneFrame, Warm } from "@/lib/scene";
+import { stoneGrain } from "@/modules/olympos/grain";
 import { OlymposPass, type OlymposState } from "@/modules/olympos/pass";
-import { CLOUD_FRAG, PRINT_FRAG, SKY_VERT } from "./shaders";
+import { StatuePass, type StatueState } from "@/modules/statues/pass";
+import type { StatueId } from "@/modules/statues/scenes";
+import { CLOUD_FRAG, FIRST_CLOUD_FRAG, PRINT_FRAG, SKY_VERT } from "./shaders";
 
 export type RGB = readonly [number, number, number];
 
@@ -18,6 +22,7 @@ export interface SkyState {
   /** Portrenin gökteki yeri: merkez x, y, yarı en, yarı boy (yükseklik = 1) */
   portraitRect: readonly [number, number, number, number];
   olympos: OlymposState;
+  statue: StatueState | null;
 }
 
 export class SkyRenderer {
@@ -27,7 +32,15 @@ export class SkyRenderer {
   private queen: WebGLTexture | null = null;
   private vao: WebGLVertexArrayObject | null;
   private low = [1, 1];
+  /** Gerçekçi sahneler aynı tamponu ve taş dokusunu paylaşır */
+  private scene: SceneFrame;
+  private grain;
+  private allClouds: Warm<{ cloud: Program }>;
   private olympos: OlymposPass;
+  private statues: StatuePass;
+  /** Heykel yüklendikten sonra yavaşça belirsin */
+  private shown = 0;
+  private last = 0;
   private dpr = 1;
   /** Bulut geçişinin çözünürlük oranı. Kare süresi uzarsa düşer. */
   quality = 0.5;
@@ -35,25 +48,33 @@ export class SkyRenderer {
   static async create(canvas: HTMLCanvasElement): Promise<SkyRenderer | null> {
     const gl = createContext(canvas, false);
     if (!gl) return null;
-    const { cloud, print } = await compilePrograms(gl, { cloud: [SKY_VERT, CLOUD_FRAG], print: [SKY_VERT, PRINT_FRAG] });
+    const { cloud, print } = await compilePrograms(gl, { cloud: [SKY_VERT, FIRST_CLOUD_FRAG], print: [SKY_VERT, PRINT_FRAG] });
     return new SkyRenderer(canvas, gl, cloud, print);
   }
 
   private constructor(
     private canvas: HTMLCanvasElement,
     gl: GL,
-    private cloud: Program,
+    private firstCloud: Program,
     private print: Program,
   ) {
     this.gl = gl;
-    this.olympos = new OlymposPass(gl);
+    this.scene = new SceneFrame(gl);
+    this.grain = stoneGrain(gl);
+    this.allClouds = new Warm(() => compiled(gl, { cloud: [SKY_VERT, CLOUD_FRAG] }));
+    this.olympos = new OlymposPass(gl, this.scene, this.grain);
+    this.statues = new StatuePass(gl, this.scene, this.grain);
     this.vao = gl.createVertexArray();
     this.fbo = gl.createFramebuffer();
     this.target = gl.createTexture();
   }
 
-  loadStatue(src: string) {
+  loadEirene(src: string) {
     return this.olympos.load(src);
+  }
+
+  loadStatues(ids: readonly StatueId[]) {
+    return this.statues.load(ids);
   }
 
   async load(queenSrc: string) {
@@ -84,7 +105,7 @@ export class SkyRenderer {
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.target, 0);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     // Gerçekçi sahne buluttan daha ince ayrıntı ister
-    this.olympos.resize(Math.round(width * this.quality * 2), Math.round(height * this.quality * 2));
+    this.scene.resize(Math.round(width * this.quality * 2), Math.round(height * this.quality * 2));
   }
 
   render(time: number, state: SkyState, bands: Bands, pointer: readonly [number, number]) {
@@ -95,15 +116,23 @@ export class SkyRenderer {
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo);
     gl.viewport(0, 0, this.low[0], this.low[1]);
-    const { presence } = state.olympos;
+    const { statue, olympos } = state;
+    const now = performance.now();
+    const up = statue && this.statues.ready(statue.id) ? 1 : -9;
+    this.shown = Math.min(1, Math.max(0, this.shown + (up * Math.min(100, now - this.last)) / 900));
+    this.last = now;
+    const presence = statue ? statue.presence * this.shown : olympos.presence;
     if (presence < 0.999) this.drawClouds(time, state, bands, pointer);
-    if (presence > 0.001) this.olympos.render(time, state.olympos, bands, pointer);
+    if (presence > 0.001) {
+      if (statue) this.statues.render(time, statue, bands, pointer, state.flash);
+      else this.olympos.render(time, olympos, bands, pointer);
+    }
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     gl.viewport(0, 0, this.canvas.width, this.canvas.height);
     gl.useProgram(print.id);
     bindTexture(gl, 0, this.target, print.u.uCloud);
-    bindTexture(gl, 1, this.olympos.texture, print.u.uReal);
+    bindTexture(gl, 1, this.scene.output?.color ?? null, print.u.uReal);
     gl.uniform1f(print.u.uPresence, presence);
     gl.uniform2f(print.u.uRes, this.canvas.width, this.canvas.height);
     gl.uniform1f(print.u.uDpr, this.dpr);
@@ -119,7 +148,8 @@ export class SkyRenderer {
   }
 
   private drawClouds(time: number, state: SkyState, bands: Bands, pointer: readonly [number, number]) {
-    const { gl, cloud } = this;
+    const { gl } = this;
+    const cloud = this.allClouds.ready?.cloud ?? this.firstCloud;
     gl.useProgram(cloud.id);
     gl.uniform2f(cloud.u.uRes, this.low[0], this.low[1]);
     gl.uniform1f(cloud.u.uTime, time);
@@ -135,16 +165,21 @@ export class SkyRenderer {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
-  /** Olympos'u kareler arasında hazırlar ki sahneye girerken takılma olmasın. */
+  /** Gerçekçi sahneleri kareler arasında, hikâyedeki sırayla hazırlar. */
   warmStep() {
-    return this.olympos.warmStep();
+    const steps = [this.allClouds, this.grain, this.statues.kit, this.olympos.kit];
+    return steps.every((w) => w.step());
   }
 
   dispose() {
     const { gl } = this;
-    gl.deleteProgram(this.cloud.id);
+    gl.deleteProgram(this.firstCloud.id);
+    if (this.allClouds.ready) gl.deleteProgram(this.allClouds.ready.cloud.id);
     gl.deleteProgram(this.print.id);
     this.olympos.dispose();
+    this.statues.dispose();
+    this.scene.release();
+    gl.deleteTexture(this.grain.ready);
     gl.deleteTexture(this.target);
     gl.deleteTexture(this.queen);
     gl.deleteFramebuffer(this.fbo);

@@ -10,7 +10,8 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "art": "node scripts/prepare-art.mjs"
+    "art": "node scripts/prepare-art.mjs",
+    "statue": "node scripts/prepare-statue.mjs"
   },
   "dependencies": {
     "@fontsource-variable/grenze-gotisch": "^6.0.1",

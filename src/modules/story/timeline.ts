@@ -3,14 +3,15 @@ import { KINGDOMS, type KingdomId } from "@/modules/kingdoms";
 import type { OlymposState } from "@/modules/olympos/pass";
 import type { SheetPose } from "@/modules/paper/pose";
 import type { RGB } from "@/modules/sky/renderer";
+import type { StatueState } from "@/modules/statues/pass";
+import type { StatueId } from "@/modules/statues/scenes";
 
 /**
  * Hikâyenin tek doğruluk kaynağı. Yolculuktaki yer bir "vuruş" sayısıdır,
  * bu dosya o vuruştaki bütün sahneyi üretir. Durum tutmaz; bu yüzden geri
  * gidince her şey aynı yoldan geri döner.
  */
-const GOD_FROM = 2.05;
-const GOD_BEATS = 1.05;
+const GOD_BEATS = { kagit: 1.05, heykel: 1.35 };
 
 export type SceneId = "acilis" | "kura" | KingdomId | "birlesme" | "yanis" | "nephele" | "kapi" | "avlu" | "olympos";
 
@@ -31,7 +32,7 @@ export const SCENES: readonly Scene[] = after(
   [
     ["acilis", "Açılış", 1],
     ["kura", "Kura", 1.05],
-    ...KINGDOMS.map((k) => [k.id, k.god, GOD_BEATS] as [SceneId, string, number]),
+    ...KINGDOMS.map((k) => [k.id, k.god, GOD_BEATS[k.form]] as [SceneId, string, number]),
     ["birlesme", "Ateş", 1.5],
     ["yanis", "Kâğıt yanıyor", 1.1],
     ["nephele", "Nephele", 1.1],
@@ -102,11 +103,11 @@ const weather = (kind: Kinds, top: string, horizon: string, light: string, shade
 });
 
 const GOD_SKY: Record<KingdomId, readonly [string, string, string, string]> = {
-  athena: ["#4f8d97", "#c9dfd2", "#fdf6ea", "#9fbab7"],
+  athena: ["#123a4a", "#8a8f7c", "#e8d8c0", "#2c5565"],
   eos: ["#a98f9c", "#f3cdb4", "#fbe9d6", "#b98a8e"],
-  zeus: ["#3f8489", "#f1cdb2", "#ffe5d3", "#a65f74"],
+  zeus: ["#1c2633", "#6b5049", "#cfae98", "#2b2f3d"],
   artemis: ["#25304a", "#6f83a0", "#dfe6ea", "#55698a"],
-  afrodit: ["#6fa9ad", "#f4d9cf", "#fff6ef", "#e2b9b6"],
+  afrodit: ["#35607c", "#b87f78", "#f0c8b4", "#7a5f78"],
 };
 
 const F = scene("birlesme").from;
@@ -119,12 +120,12 @@ const O = scene("olympos").from;
 const SKY: Key<Weather>[] = [
   [0, weather([0, 1, 0, 0, 0, 0], "#7fae9f", "#dcd9c2", "#f7e4d9", "#b98893")],
   [1.7, weather([0.2, 0.8, 0, 0, 0, 0], "#7aa99f", "#d5dcc9", "#f8e8de", "#b48f98")],
-  ...KINGDOMS.flatMap((k, i): Key<Weather>[] => {
-    const s = GOD_FROM + i * GOD_BEATS;
+  ...KINGDOMS.flatMap((k): Key<Weather>[] => {
+    const s = scene(k.id);
     const w = weather(k.weather, ...GOD_SKY[k.id]);
     return [
-      [s + 0.24, w],
-      [s + 0.86, w],
+      [s.from + 0.24, w],
+      [s.to - 0.19, w],
     ];
   }),
   [F + 0.6, weather([0, 0.55, 0, 0.45, 0, 0], "#4d5b70", "#a9837f", "#d9b0a6", "#4d3a5c")],
@@ -164,6 +165,7 @@ export interface Frame {
   burn: number;
   gods: { id: KingdomId; pose: SheetPose }[];
   olympos: OlymposState;
+  statue: StatueState | null;
   wind: WindMix;
   /** Yazı koyu zeminde mi duruyor */
   night: boolean;
@@ -198,7 +200,8 @@ export function sampleStory(beat: number, view: number): Frame {
   };
 
   const godScale = narrow ? Math.min(1.12, fit * 0.88) : Math.min(1.62, view * 1.05);
-  const gods = KINGDOMS.map((k, i) => {
+  const gods = KINGDOMS.flatMap((k, i) => {
+    if (k.form !== "kagit") return [];
     const s = scene(k.id);
     const local = (beat - s.from) / (s.to - s.from);
     const side = i % 2 ? -1 : 1;
@@ -212,8 +215,21 @@ export function sampleStory(beat: number, view: number): Frame {
       tilt: side * (enter * 0.7 - leave * 0.7),
       fade: enter > 0.995 || leave > 0.995 ? 0 : 1,
     };
-    return { id: k.id, pose };
+    return [{ id: k.id, pose }];
   });
+
+  // Gök iki sahne arasında kapanır, heykel bulutların arkasından çıkar
+  const at = KINGDOMS.findIndex((k) => k.form === "heykel" && beat > scene(k.id).from && beat < scene(k.id).to);
+  let statue: StatueState | null = null;
+  if (at >= 0) {
+    const s = scene(KINGDOMS[at].id);
+    statue = {
+      id: KINGDOMS[at].id as StatueId,
+      presence: track([[s.from, 0], [s.from + 0.3, 1], [s.to - 0.2, 1], [s.to, 0]], beat),
+      t: (beat - s.from) / (s.to - s.from),
+      text: narrow ? 0 : at % 2 ? 1 : -1,
+    };
+  }
 
   const kind = sky.kind;
   const presence = track([[K - 0.3, 0], [K + 0.12, 1]], beat);
@@ -230,6 +246,7 @@ export function sampleStory(beat: number, view: number): Frame {
       aim: glide(AIM, beat),
       door: track([[K + 0.75, 0], [A - 0.05, 1]], beat),
     },
+    statue,
     wind: {
       sacak: (kind[0] + kind[4] * 0.6 + kind[5] * 0.4) * outdoors + track([[A, 0], [O, 0.5]], beat),
       kume: (kind[1] * 0.8 + kind[5] * 0.3 + kind[3] * 0.6) * outdoors + track([[K, 0], [K + 0.8, 0.35], [A + 0.3, 0.1]], beat),
@@ -237,7 +254,7 @@ export function sampleStory(beat: number, view: number): Frame {
       fire: track([[F, 0], [F + 0.4, 0.8], [B + 0.3, 1], [N, 0]], beat) + track([[K, 0], [K + 0.6, 0.25], [A + 0.4, 0]], beat),
       rain: sky.rain * outdoors,
     },
-    night: (beat > scene("artemis").from + 0.1 && beat < scene("artemis").to) || beat > F + 0.25,
+    night: (statue !== null && statue.presence > 0.3) || beat > F + 0.25,
   };
 }
 

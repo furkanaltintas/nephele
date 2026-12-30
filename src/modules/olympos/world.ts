@@ -38,7 +38,7 @@ function noise(a: number, v: number, around: number, seed: number) {
 }
 
 /** Yivli gövde, Attika kaidesiyle. `cut` verilirse gövde orada kırıktır. */
-function shaft(b: MeshBuilder, h: number, r: number, cut?: number) {
+export function shaft(b: MeshBuilder, h: number, r: number, cut?: number) {
   b.box([0, 0.11, 0], [r * 1.42, 0.11, r * 1.42]);
   const ring = (y: number, R: number, t: number) =>
     b.surface(36, 8, (u, v) => {
@@ -94,7 +94,7 @@ function ionic(b: MeshBuilder, base: V3, r: number) {
 }
 
 /** Akantus yapraklı başlık */
-function corinthian(b: MeshBuilder, base: V3, r: number) {
+export function corinthian(b: MeshBuilder, base: V3, r: number) {
   b.at(base);
   b.lathe([[r * 0.84, 0], [r * 0.86, 0.35], [r * 1.0, 0.66], [r * 1.24, 0.82]], 30);
   const leaf = (a: number, h: number, w: number, y0: number, out: number) => {
@@ -422,27 +422,31 @@ function* court(b: MeshBuilder) {
   b.home();
 }
 
-function* cypresses(b: MeshBuilder) {
+export function cypress(b: MeshBuilder, [x, y, z]: V3, h: number, k: number, fine = 1) {
   b.mat = Mat.Leaf;
+  b.tone = 0.3 + 0.5 * rand(k);
+  b.at([x, y, z], { z: (rand(k) - 0.5) * 0.05 });
+  b.surface(Math.round(84 * fine), Math.round(110 * fine), (u, v) => {
+    const a = u * TAU;
+    const body = Math.pow(Math.sin(Math.PI * Math.pow(v * 0.985 + 0.012, 0.62)), 0.8) * 0.86;
+    const tuft = 0.66 + 0.26 * noise(a, v * 9, 6, k) + 0.24 * noise(a, v * 24, 15, k + 3) + 0.14 * noise(a, v * 50, 34, k + 5);
+    const R = body * tuft;
+    return [Math.cos(a) * R, 0.1 + v * h, Math.sin(a) * R];
+  });
+  b.mat = Mat.Marble;
+  b.tone = 0.5;
+  b.home();
+}
+
+function* cypresses(b: MeshBuilder) {
   const trees: [number, number, number, number][] = [
     [-7.4, -4.2, 7.6, -1.2], [7.6, -5.4, 8.6, -1.6], [-9.6, -8.4, 8.2, -3.1], [9.9, -9.2, 7.4, -3.3],
     [-8.6, 9, 9, 0], [8.4, 13.4, 8, 0], [-8.8, 19, 8.4, 0], [8.8, 22.5, 9.4, 0], [8.2, 3.6, 7.8, 0], [-8.2, 28, 8, 0],
   ];
   for (const [k, [x, z, h, y]] of trees.entries()) {
-    b.tone = 0.3 + 0.5 * rand(k);
-    b.at([x, y, z], { z: (rand(k) - 0.5) * 0.05 });
-    b.surface(84, 110, (u, v) => {
-      const a = u * TAU;
-      const body = Math.pow(Math.sin(Math.PI * Math.pow(v * 0.985 + 0.012, 0.62)), 0.8) * 0.86;
-      const tuft = 0.66 + 0.26 * noise(a, v * 9, 6, k) + 0.24 * noise(a, v * 24, 15, k + 3) + 0.14 * noise(a, v * 50, 34, k + 5);
-      const R = body * tuft;
-      return [Math.cos(a) * R, 0.1 + v * h, Math.sin(a) * R];
-    });
+    cypress(b, [x, y, z], h, k);
     yield;
   }
-  b.mat = Mat.Marble;
-  b.tone = 0.5;
-  b.home();
 }
 
 /** Yapı parça parça kurulur ki tarayıcı arada kare çizebilsin. */

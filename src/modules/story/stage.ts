@@ -4,7 +4,8 @@ import { PaperRenderer, type SheetDraw } from "@/modules/paper/renderer";
 import { SkyRenderer } from "@/modules/sky/renderer";
 import { KINGDOMS } from "@/modules/kingdoms";
 import { Journey } from "./journey";
-import { LAST_BEAT, sampleStory, sceneAt, sceneText, type SceneId } from "./timeline";
+import type { StatueId } from "@/modules/statues/scenes";
+import { LAST_BEAT, sampleStory, sceneAt, sceneText, type Frame, type SceneId } from "./timeline";
 
 export interface StageElements {
   root: HTMLElement;
@@ -34,6 +35,9 @@ export class Stage {
   private spoken = "";
   readonly journey: Journey;
   private flash = 0;
+  /** Bir sonraki şimşekten önceki en kısa ara ve kendiliğinden çakacağı an */
+  private calm = 0;
+  private bolt = 0;
   private abort = new AbortController();
   private observer: ResizeObserver;
   private reduced = matchMedia("(prefers-reduced-motion: reduce)");
@@ -82,7 +86,7 @@ export class Stage {
     await paper.load("hera", innerWidth < 720 ? "hera-sm.webp" : "hera.webp");
     this.el.root.classList.add("is-torn");
     // Tanrılar arkadan gelir; ilk ekranı bekletmez
-    void Promise.all(KINGDOMS.map((k) => paper.load(k.id))).catch(console.error);
+    void Promise.all(KINGDOMS.filter((k) => k.form === "kagit").map((k) => paper.load(k.id))).catch(console.error);
     return true;
   }
 
@@ -96,7 +100,9 @@ export class Stage {
     this.resize();
     this.el.root.classList.add("is-drawn");
     void sky.load("/art/hera-sm.webp").catch(console.error);
-    void sky.loadStatue("/art/eirene.webp").catch(console.error);
+    const statues = KINGDOMS.filter((k) => k.form === "heykel").map((k) => k.id as StatueId);
+    void sky.loadStatues(statues).catch((e) => this.abort.signal.aborted || console.error(e));
+    void sky.loadEirene("/art/eirene.webp").catch(console.error);
     const warm = () => {
       if (!this.abort.signal.aborted && !sky.warmStep()) setTimeout(warm, 20);
     };
@@ -170,12 +176,13 @@ export class Stage {
     const grow = 1 + 0.12 * frame.sky.portrait;
     // Buluttaki yüz kâğıttakiyle aynı yerde belirir
     this.flash = Math.max(0, this.flash - dt * 3.5);
-    if (motion && frame.sky.rain > 0.6 && bands.level > 0.82 && this.flash <= 0) this.flash = 0.5;
+    if (motion) this.strike(frame, bands);
     this.sky?.render(
       this.clock,
       {
         ...frame.sky,
         olympos: frame.olympos,
+        statue: frame.statue,
         flash: this.flash,
         portraitRect: [hera.x / 2, hera.y / 2, 0.2 * hera.scale * grow, 0.25 * hera.scale * grow],
       },
@@ -190,6 +197,17 @@ export class Stage {
     this.writeScenes(frame.night);
     this.drawFuse(wave, bands, frame.night);
   };
+
+  /** Yüksek ses şimşek çaktırır; Zeus'un göğünde sessizken de arada çakar. */
+  private strike(frame: Frame, bands: Bands) {
+    if (this.flash > 0 || this.clock < this.calm) return;
+    const zeus = frame.statue?.id === "zeus" && frame.statue.presence > 0.9;
+    if (zeus && (bands.low > 0.6 || this.clock > this.bolt)) this.flash = 1;
+    else if (frame.sky.rain > 0.6 && bands.level > 0.82) this.flash = 0.5;
+    else return;
+    this.calm = this.clock + 1.1;
+    this.bolt = this.clock + 4 + Math.random() * 5;
+  }
 
   private followFire(closed: number) {
     const n = Math.floor(closed * 24);

@@ -146,3 +146,23 @@ export class MeshBuilder {
 }
 
 export type MeshData = ReturnType<MeshBuilder["done"]>;
+
+export interface Mesh {
+  vao: WebGLVertexArrayObject | null;
+  count: number;
+}
+
+export function uploadMesh(gl: WebGL2RenderingContext, { vertices, indices }: MeshData): Mesh {
+  const vao = gl.createVertexArray();
+  gl.bindVertexArray(vao);
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, vertices, gl.STATIC_DRAW);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, indices, gl.STATIC_DRAW);
+  [[3, 0], [3, 3], [2, 6]].forEach(([n, at], i) => {
+    gl.enableVertexAttribArray(i);
+    gl.vertexAttribPointer(i, n, gl.FLOAT, false, STRIDE * 4, at * 4);
+  });
+  gl.bindVertexArray(null);
+  return { vao, count: indices.length };
+}
