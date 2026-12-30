@@ -37,7 +37,7 @@ Her tanrı bir bulut türünün sahibidir ve kendine ait bir sesi duyar.
   </tr>
 </table>
 
-Heykeller müzelerin 3B taramalarıdır. Eos ve Hera yırtık kâğıt üzerindeki tablolardır.
+Dört heykel, Kopenhag'daki Statens Museum for Kunst'un 3B taramalarından gelir. Eos ve Hera yırtık kâğıt üzerindeki tablolardır.
 
 ## Olympos
 
