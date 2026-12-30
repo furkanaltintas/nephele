@@ -1,8 +1,8 @@
 import { Mat, MeshBuilder, rand, type V3 } from "./mesh";
 
 /**
- * Olympos'un taşları, metre ölçüsünde. Kapı z = 0'da durur; merdiven önünde
- * (z < 0), havuzlu avlu arkasındadır.
+ * The stones of Olympus, in metres. The gate stands at z = 0; the stairs are in front
+ * (z < 0), the court with the pool is behind.
  */
 export const WATER = -0.12;
 export const LEAF = 1.72;
@@ -26,7 +26,7 @@ const smooth = (a: number, b: number, x: number) => {
 const wave = (x: number, y: number, s = 0) =>
   Math.sin(x * 1.3 + s) * 0.5 + Math.sin(y * 1.7 + s * 2.1 + x * 0.6) * 0.3 + Math.sin(x * 3.1 - y * 2.3 + s) * 0.2;
 
-/** a yönünde kapanan değer gürültüsü */
+/** Value noise that wraps in the a direction */
 function noise(a: number, v: number, around: number, seed: number) {
   const x = ((a / TAU) * around + around) % around;
   const [i, j] = [Math.floor(x), Math.floor(v)];
@@ -37,7 +37,7 @@ function noise(a: number, v: number, around: number, seed: number) {
   return low + (high - low) * g;
 }
 
-/** Yivli gövde, Attika kaidesiyle. `cut` verilirse gövde orada kırıktır. */
+/** Fluted shaft on an Attic base. With `cut`, the shaft is broken there. */
 export function shaft(b: MeshBuilder, h: number, r: number, cut?: number) {
   b.box([0, 0.11, 0], [r * 1.42, 0.11, r * 1.42]);
   const ring = (y: number, R: number, t: number) =>
@@ -57,7 +57,7 @@ export function shaft(b: MeshBuilder, h: number, r: number, cut?: number) {
   const end = (a: number) => (cut === undefined ? h : cut - 0.25 + 0.32 * wave(Math.cos(a) * 2, Math.sin(a) * 2, cut) + 0.28 * Math.cos(a));
   b.surface(120, cut === undefined ? 14 : 10, (u, v) => {
     const a = u * TAU;
-    // Satırlar yivin bittiği uçlarda sıklaşır
+    // Rows get denser at the ends of the flutes
     const y = 0.5 + (end(a) - 0.5) * (v < 0.15 ? v * 0.6 : v > 0.9 ? 1 - (1 - v) * 0.4 : 0.09 + ((v - 0.15) / 0.75) * 0.87);
     const R = radius(a, y);
     return [Math.cos(a) * R, y, Math.sin(a) * R];
@@ -89,11 +89,11 @@ function ionic(b: MeshBuilder, base: V3, r: number) {
       b.blob([x * r * 1.2, 0.1, z * r * 1.04], [0.04, 0.04, 0.03]);
     }
   }
-  // Yumurta dizisi
+  // Egg-and-dart row
   for (let i = -3; i <= 3; i++) for (const z of [-1, 1]) b.blob([i * 0.105, 0.2, z * r * 1.06], [0.04, 0.07, 0.04], 8, 6);
 }
 
-/** Akantus yapraklı başlık */
+/** Capital with acanthus leaves */
 export function corinthian(b: MeshBuilder, base: V3, r: number) {
   b.at(base);
   b.lathe([[r * 0.84, 0], [r * 0.86, 0.35], [r * 1.0, 0.66], [r * 1.24, 0.82]], 30);
@@ -123,7 +123,7 @@ export function corinthian(b: MeshBuilder, base: V3, r: number) {
   b.at(base).box([0, 0.88, 0], [r * 1.3, 0.055, r * 1.3], 0.03);
 }
 
-/** Tek tek yontulmuş bloklardan duvar */
+/** A wall of individually hewn blocks */
 function ashlar(b: MeshBuilder, x0: number, x1: number, y0: number, y1: number, z: number, depth: number, seed: number) {
   const rows = Math.round((y1 - y0) / 0.62);
   const h = (y1 - y0) / rows;
@@ -143,7 +143,7 @@ function ashlar(b: MeshBuilder, x0: number, x1: number, y0: number, y1: number, 
   b.tone = 0.5;
 }
 
-/** Kemer taşları; `keep` hangi taşın ayakta olduğunu söyler */
+/** Voussoirs; `keep` tells which stones still stand */
 function arch(b: MeshBuilder, c: V3, r: number, w: number, depth: number, stones: number, keep: (k: number) => boolean) {
   for (let k = 0; k < stones; k++) {
     if (!keep(k)) continue;
@@ -151,7 +151,7 @@ function arch(b: MeshBuilder, c: V3, r: number, w: number, depth: number, stones
     b.tone = 0.25 + 0.5 * rand(k + r * 13);
     b.at([c[0] + Math.cos(a) * r, c[1] + Math.sin(a) * r, c[2]], { z: a - Math.PI / 2 });
     const half = (Math.PI / stones / 2) * r;
-    // Kama biçimi: dışa doğru genişler
+    // Wedge shape: widens outwards
     b.surface(4, 1, (u, v) => {
       const q = [[-1, -1], [1, -1], [1, 1], [-1, 1], [-1, -1]];
       const i = Math.min(3, Math.max(0, Math.floor(u * 4 - 1e-6)));
@@ -175,7 +175,7 @@ function gate(b: MeshBuilder) {
   b.home();
   for (const s of [-1, 1]) ashlar(b, s < 0 ? -4.3 : LEAF, s < 0 ? -LEAF : 4.3, 0, 7.8, 0.15, 0.72, s * 40 + 90);
   ashlar(b, -LEAF, LEAF, 5.6, 7.8, 0.15, 0.72, 7);
-  // Üç kademeli pervaz
+  // Three-stepped architrave frame
   for (let i = 0; i < 3; i++) {
     const w = 0.09;
     const x = LEAF + 0.08 + i * 0.17;
@@ -188,7 +188,7 @@ function gate(b: MeshBuilder) {
   for (const s of [-1, 1]) {
     b.box([s * 2.3, 5.95, -0.8], [0.12, 0.26, 0.17], 0.03);
     b.at([s * 2.3, 6.08, -0.98], { z: Math.PI / 2 }).lathe([[0.001, -0.12], [0.1, -0.12], [0.1, 0.12], [0.001, 0.12]], 18).home();
-    // Ayaklı İyon sütunları
+    // Ionic columns on pedestals
     b.box([s * 3.35, 0.1, -1.25], [0.78, 0.1, 0.74], 0.03).box([s * 3.35, 0.66, -1.25], [0.66, 0.5, 0.62], 0.02);
     b.box([s * 3.35, 1.22, -1.25], [0.75, 0.07, 0.71], 0.03);
     b.box([s * 3.35, 0.68, -1.88], [0.46, 0.32, 0.03], 0.02);
@@ -197,7 +197,7 @@ function gate(b: MeshBuilder) {
     ionic(b, [s * 3.35, 7.27, -1.25], 0.44);
     b.home();
   }
-  // Saçaklık
+  // Entablature
   b.box([0, 7.93, -0.6], [4.2, 0.13, 1.08]).box([0, 8.18, -0.6], [4.26, 0.13, 1.13]).box([0, 8.38, -0.6], [4.36, 0.07, 1.22], 0.03);
   b.box([0, 8.82, -0.6], [4.2, 0.37, 1.07]);
   for (let i = -4; i <= 4; i++) {
@@ -214,7 +214,7 @@ function gate(b: MeshBuilder) {
   for (const s of [-1, 1]) for (let i = 0; i < 8; i++) b.box([s * 4.36, 9.27, -1.7 + i * 0.27], [0.1, 0.085, 0.085], 0.01);
   b.box([0, 9.41, -0.6], [4.62, 0.06, 1.48], 0.03).box([0, 9.52, -0.6], [4.8, 0.06, 1.64], 0.03);
 
-  // Alınlık
+  // Pediment
   const slope = Math.atan2(0.341, 0.94);
   b.surface(1, 1, (u, v) => [(u - 0.5) * 9 * (1 - v), 9.56 + v * 1.62, -1.5]);
   b.surface(1, 1, (u, v) => [(u - 0.5) * 9 * (1 - v), 9.56 + v * 1.62, 0.9]);
@@ -227,13 +227,13 @@ function gate(b: MeshBuilder) {
     lay(2.55, 0.22, [2.62, 0.08, 1.66]);
     lay(2.55, 0.35, [2.66, 0.05, 1.74]);
     for (let i = 0; i < 18; i++) lay(0.45 + i * 0.27, -0.05, [0.085, 0.07, 0.1], -1.92, 0.01);
-    // Tepe ve köşe süsleri
+    // Ornaments on the peak and corners
     b.at([s * 4.55, 9.95, -1.9]);
     for (let k = -2; k <= 2; k++) petal(b, k * 0.42, 0.42 - Math.abs(k) * 0.07, 0.055);
   }
   b.at([0, 11.62, -1.9]);
   for (let k = -3; k <= 3; k++) petal(b, k * 0.4, 0.72 - Math.abs(k) * 0.1, 0.075);
-  // Hera'nın kuşu tavus: alınlıkta göz ve açılmış yelpaze
+  // The peacock, Hera's bird: its eye and open fan in the pediment
   b.at([0, 9.98, -1.5], { x: -Math.PI / 2 });
   b.lathe([[0.44, 0], [0.44, 0.12], [0.36, 0.15], [0.32, 0.08], [0.24, 0.08], [0.19, 0.17], [0.001, 0.22]], 36);
   b.at([0, 9.98, -1.52]);
@@ -281,14 +281,14 @@ function stairs(b: MeshBuilder) {
   b.tone = 0.5;
   const top = (i: number) => -i * RISE;
   for (const s of [-1, 1]) {
-    // Kademeli yan duvar, her kademede bir kapak taşı
+    // Stepped side wall, a capstone on every step
     for (let k = 0; k < 5; k++) {
       const [z0, z1] = [EDGE + 0.5 - k * 2.08, EDGE + 0.5 - (k + 1) * 2.08];
       const y = top(k * 4) + 0.86;
       ashlar2(b, s * 5.35, z1, z0, y - 2.6, y, k * 9 + s);
       b.box([s * 5.35, y + 0.07, (z0 + z1) / 2], [0.52, 0.07, 1.04], 0.03);
     }
-    // Ateş çanağı
+    // Fire bowl
     const [fx, , fz] = FIRES[s < 0 ? 0 : 1];
     b.at([fx, 1.0, fz]);
     b.box([0, 0.12, 0], [0.34, 0.12, 0.34], 0.03);
@@ -313,7 +313,7 @@ function ashlar2(b: MeshBuilder, x: number, z0: number, z1: number, y0: number, 
   b.tone = 0.5;
 }
 
-/** Merdivenin iki yanındaki yamaç */
+/** The slopes on both sides of the stairs */
 function ground(b: MeshBuilder) {
   b.home();
   b.mat = Mat.Earth;
@@ -342,7 +342,7 @@ function paving(b: MeshBuilder) {
       let [x0, x1] = [x - w / 2, x + w / 2];
       let [z0, z1] = [z - d / 2, z + d / 2];
       if (z1 > 5.9 && z0 < 22.1 && x1 > -2.62 && x0 < 2.62) {
-        // Havuzun kenarına denk gelen taş kırpılır
+        // Stones that meet the edge of the pool are trimmed
         if (x0 < -2.62) x1 = -2.62;
         else if (x1 > 2.62) x0 = 2.62;
         else if (z0 < 5.9) z1 = 5.9;
@@ -356,7 +356,7 @@ function paving(b: MeshBuilder) {
   b.mat = Mat.Marble;
   b.tone = 0.45;
   b.box([0, -3.4, 17], [11.6, 3.05, 19.3]);
-  // Havuzun bileziği ve iç duvarı
+  // The rim and inner wall of the pool
   for (const s of [-1, 1]) {
     for (let k = 0; k < 9; k++) {
       b.tone = 0.3 + 0.5 * rand(k + s * 11);
@@ -381,7 +381,7 @@ function* court(b: MeshBuilder) {
     }
   b.tone = 0.5;
   b.home();
-  // Sol sıranın ayakta kalan kirişi
+  // The beam still standing on the left row
   for (let k = 4; k < 6; k++) {
     const z = 5 + (k + 0.5) * 4.3;
     b.tone = 0.35 + 0.1 * k;
@@ -389,7 +389,7 @@ function* court(b: MeshBuilder) {
   }
   b.tone = 0.5;
 
-  // Tepesi kopmuş büyük kemer
+  // The great arch with its top broken off
   const legs = (r: number, h: number, z: number, w: number, d: number) => {
     for (const s of [-1, 1]) {
       for (let j = 0; j < 6; j++) {
@@ -405,11 +405,11 @@ function* court(b: MeshBuilder) {
   legs(3.5, 4.3, 29, 0.5, 0.55);
   arch(b, [0, 4.35, 29], 3.5, 0.5, 0.55, 17, () => true);
 
-  // Heykel kaidesi
+  // Pedestal of the statue
   b.box([0, 0.12, STATUE.z], [1.16, 0.12, 1.02], 0.03).box([0, 0.56, STATUE.z], [0.95, 0.36, 0.8], 0.02);
   b.box([0, 0.96, STATUE.z], [1.0, 0.05, 0.85], 0.02).box([0, 1.04, STATUE.z], [1.08, 0.05, 0.92], 0.03);
 
-  // Devrilmiş sütun, düşen kemer taşları
+  // A toppled column, fallen voussoirs
   b.at([4.2, 0.5, 6.4], { x: Math.PI / 2, y: 0.5 });
   shaft(b, 5.7, 0.47, 2.7);
   for (let k = 0; k < 11; k++) {
@@ -449,7 +449,7 @@ function* cypresses(b: MeshBuilder) {
   }
 }
 
-/** Yapı parça parça kurulur ki tarayıcı arada kare çizebilsin. */
+/** The building goes up in parts so the browser can draw frames in between. */
 export function* buildWorld() {
   const b = new MeshBuilder();
   for (const part of [gate, stairs, ground, paving]) {
@@ -461,7 +461,7 @@ export function* buildWorld() {
   return b.done();
 }
 
-/** Sağ kanat: menteşe x = 0'da, kanat -x yönünde uzanır. Ön yüz -z'dir. */
+/** Right leaf: the hinge is at x = 0, the leaf runs towards -x. The front faces -z. */
 export function buildDoor() {
   const b = new MeshBuilder();
   b.mat = Mat.Wood;
@@ -477,7 +477,7 @@ export function buildDoor() {
     const [cy, hy] = [(y0 + y1) / 2, (y1 - y0) / 2];
     const S = 0.17;
     b.mat = Mat.Wood;
-    // Çerçeve ve içe doğru kademelenen kaset
+    // A frame and coffers stepping inwards
     for (const s of [-1, 1]) {
       b.tone = 0.3 + 0.4 * rand(k * 4 + s);
       b.box([mid + s * (half - S / 2), cy, -0.045], [S / 2, hy, 0.045], 0.012);
@@ -502,7 +502,7 @@ export function buildDoor() {
     }
     b.home();
   });
-  // Aslansız, sade halka tokmak
+  // A plain ring knocker, no lion
   b.at([-LEAF + 0.26, 2.72, -0.13]);
   b.surface(32, 10, (u, v) => {
     const [a, w] = [u * TAU, v * TAU];

@@ -5,7 +5,7 @@ import { GRAIN_FRAG } from "./shaders";
 
 const SIZE = 1024;
 
-/** Mermerin dokusu: bir kez çizilir, bütün taşlar paylaşır. */
+/** The texture of the marble: drawn once, shared by all the stones. */
 export const stoneGrain = (gl: GL) =>
   new Warm(function* () {
     const { program } = yield* compiled(gl, { program: [SKY_VERT, GRAIN_FRAG] });

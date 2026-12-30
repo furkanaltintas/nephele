@@ -13,8 +13,8 @@ export interface SoundStatus {
 const IDLE: SoundStatus = { source: "off", busy: false, error: null, fileName: null };
 
 /**
- * Tek ses motoru. Kaynak ne olursa olsun (rüzgâr, mikrofon, dosya) aynı
- * çözümleyiciden geçer; gökyüzü, kâğıt ve iplik yalnızca `frame()` sonucunu okur.
+ * The only sound engine. Whatever the source (wind, microphone, file), it goes through
+ * the same analyser; sky, paper and fuse only read the result of `frame()`.
  */
 class SoundEngine {
   private ctx: AudioContext | null = null;
@@ -73,7 +73,7 @@ class SoundEngine {
     try {
       this.release();
     } catch {
-      // Bağlı olmayan düğümü ayırmak hata verir; sonuç aynıdır.
+      // Disconnecting a node that is not connected throws; the outcome is the same.
     }
   }
 
@@ -91,7 +91,7 @@ class SoundEngine {
         const stream = await this.openMic();
         const { ctx, analyser, wind } = await this.ensure();
         this.safeRelease();
-        wind.setVolume(0); // Hoparlör mikrofona geri dönmesin
+        wind.setVolume(0); // Keep the speakers from feeding back into the microphone
         this.stream = stream;
         this.inputNode = ctx.createMediaStreamSource(stream);
         this.inputNode.connect(analyser);
@@ -131,14 +131,14 @@ class SoundEngine {
     });
   }
 
-  /** Karede bir kez çağrılır. */
+  /** Called once per frame. */
   frame(dt: number): Bands {
     if (this.status.source === "off" || !this.analyser || !this.ctx) return this.leveler.push(SILENCE, dt);
     this.analyser.getByteFrequencyData(this.freq);
     return this.leveler.push(readBands(this.freq, this.ctx.sampleRate), dt);
   }
 
-  /** Anlık dalga biçimi, -1..1. Ses kapalıyken null. */
+  /** Current waveform, -1..1. null while sound is off. */
   waveform(): Uint8Array | null {
     if (this.status.source === "off" || !this.analyser) return null;
     this.analyser.getByteTimeDomainData(this.wave);
@@ -157,13 +157,13 @@ class SoundEngine {
 function describe(e: unknown, source: SoundSource) {
   const name = e instanceof DOMException ? e.name : "";
   if (source === "mic") {
-    if (name === "NotAllowedError") return "Mikrofon izni verilmedi. Adres çubuğundaki izinlerden açabilirsin.";
-    if (name === "NotFoundError") return "Bağlı bir mikrofon bulunamadı.";
-    if (name === "NotSupportedError") return "Bu tarayıcı mikrofona erişemiyor.";
-    return "Mikrofon açılamadı. Başka bir uygulama kullanıyor olabilir.";
+    if (name === "NotAllowedError") return "Microphone access was denied. You can allow it from the address bar.";
+    if (name === "NotFoundError") return "No microphone is connected.";
+    if (name === "NotSupportedError") return "This browser cannot use the microphone.";
+    return "The microphone did not open. Another app may be using it.";
   }
-  if (source === "file") return "Bu dosya çalınamadı. MP3, WAV ya da OGG dene.";
-  return "Ses başlatılamadı. Sayfaya bir kez tıklayıp yeniden dene.";
+  if (source === "file") return "This file did not play. Try MP3, WAV or OGG.";
+  return "Sound did not start. Click the page once and try again.";
 }
 
 export const sound = new SoundEngine();

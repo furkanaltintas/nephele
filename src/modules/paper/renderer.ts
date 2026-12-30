@@ -6,14 +6,14 @@ import { loadSheet, type Sheet } from "./sheet";
 const GRID = 14;
 const EMBERS = 260;
 const FOCAL = 3.2;
-/** Kâğıt parçası ve alevi için parça kutusuna eklenen pay */
+/** Margin added to a piece's box for the paper and its flame */
 const PAD = 0.045;
 const FLAME_PAD = 0.12;
 
 export interface SheetDraw {
   sheet: string;
   pose: SheetPose;
-  /** 0..1 birleşme ateşi */
+  /** 0..1 joining fire */
   forge?: number;
   burn?: number;
 }
@@ -30,7 +30,7 @@ export class PaperRenderer {
   private view = 1;
   private dpr = 1;
   private clean = false;
-  /** Bırakılmış seslerin şiddet eğrileri; her satır bir ses */
+  /** Loudness curves of the recorded voices; one row per voice */
   private voice: WebGLTexture | null;
   private voiceRows = 1;
 
@@ -185,7 +185,7 @@ export class PaperRenderer {
       gl.drawArrays(gl.TRIANGLES, 0, this.gridCount);
     }
 
-    // Alev kâğıdın önünde: bütün parçalar çizildikten sonra
+    // The flame sits in front of the paper: after all pieces are drawn
     if (forge > 0.01 || burn > 0.01) {
       gl.uniform1f(p.u.uPass, 2);
       gl.uniform2f(p.u.uShift, 0, 0);

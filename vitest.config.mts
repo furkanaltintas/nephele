@@ -5,7 +5,7 @@ export default defineConfig({
   resolve: {
     alias: {
       "@": path.resolve(import.meta.dirname, "src"),
-      // Next bunu derleme sırasında denetler; testte karşılığı yoktur
+      // Next checks this at build time; it means nothing in tests
       "server-only": path.resolve(import.meta.dirname, "tests/server-only.ts"),
     },
   },

@@ -7,8 +7,8 @@ void main(){
 }`;
 
 /**
- * 1. geçiş (düşük çözünürlük): dört bulut türünün biçimi.
- * Çıktı: r = ton (0 gölge, 1 ışık), g = yoğunluk, b = yağmur ve parıltı
+ * Pass 1 (low resolution): the shape of the cloud types.
+ * Output: r = tone (0 shadow, 1 light), g = density, b = rain and glow
  */
 const cloudFrag = (all: boolean) => /* glsl */ `#version 300 es
 #define ALL ${all ? 1 : 0}
@@ -16,13 +16,13 @@ precision highp float;
 out vec4 outColor;
 uniform vec2 uRes;
 uniform float uTime;
-uniform vec4 uKind;    // saçak, küme, katman, nimbus
-uniform vec2 uHigh;    // tül, yumak
-uniform vec3 uBands;   // kalın, orta, tiz
+uniform vec4 uKind;    // cirrus, cumulus, stratus, nimbus
+uniform vec2 uHigh;    // cirrostratus, cirrocumulus
+uniform vec3 uBands;   // low, mid, high
 uniform float uLevel;
 uniform float uRain;
 uniform float uPortrait;
-uniform vec4 uPortraitRect; // merkez x, y, yarı en, yarı boy
+uniform vec4 uPortraitRect; // centre x, y, half width, half height
 uniform sampler2D uQueen;
 uniform vec2 uPointer;
 ${NOISE_GLSL}
@@ -38,7 +38,7 @@ float worley(vec2 p){
   return 1.0 - sqrt(d);
 }
 
-// Karnabahar kabarması: üst üste yuvarlak tepeler
+// Cauliflower billows: round hills on top of each other
 float puffs(vec2 p){
   return worley(p) * 0.58 + worley(p * 2.3 + 4.7) * 0.27 + worley(p * 5.1 + 9.1) * 0.15;
 }
@@ -52,7 +52,7 @@ float bank(vec2 p, float seed, float base, float amp, float scale){
 }
 
 vec2 cumulus(vec2 p){
-  // Önden arkaya: kapanan piksel arkadaki katmanı hesaplamaz
+  // Front to back: a covered pixel skips the layer behind
   float tone = 0.0, cover = 0.0;
   vec2 light = vec2(-0.035, 0.055);
   float swell = uBands.x * 0.13;
@@ -109,7 +109,7 @@ vec2 nimbus(vec2 p){
   return vec2(mix(lit * 0.7, f * 0.5, 0.45), max(a, 0.45 + 0.4 * f));
 }
 
-// Tül: ayın çevresine hale çizen ince örtü. z = ayın ışığı
+// Cirrostratus: the thin veil that draws a halo around the moon. z = moonlight
 const vec2 MOON = vec2(0.13, 0.17);
 vec3 veil(vec2 p){
   float f = fbm(vec2(p.x * 1.1 + uTime * 0.012, p.y * 3.4 + p.x * 0.5));
@@ -122,7 +122,7 @@ vec3 veil(vec2 p){
   return vec3(0.5 + 0.4 * f, clamp(a, 0.0, 0.9), disc * 1.6 + halo + exp(-r * 9.0) * 0.5);
 }
 
-// Yumak: balık sırtı gibi dizilen küçük kabarcıklar
+// Cirrocumulus: small puffs lined up like the back of a fish
 vec2 mackerel(vec2 p){
   vec2 q = vec2(p.x * 0.92 + p.y * 0.42, p.y) + vec2(uTime * 0.012, 0.0);
   float depth = 1.0 / (1.35 - p.y * 0.95);
@@ -143,7 +143,7 @@ void main(){
 
   vec2 acc = vec2(0.6, 0.0);
   float w = 0.0;
-  // Ağırlıklı karışım: komşu iki tür arasında yumuşak geçer
+  // Weighted blend: passes softly between two neighbouring types
   if (uKind.x > 0.01) { vec2 c = cirrus(pp);  acc += vec2((c.x - 0.6) * c.y, c.y) * uKind.x; w += uKind.x; }
   if (uKind.y > 0.01) { vec2 c = cumulus(pp); acc += vec2((c.x - 0.6) * c.y, c.y) * uKind.y; w += uKind.y; }
   float shine = 0.0;
@@ -156,7 +156,7 @@ void main(){
   float tone = acc.x, dens = clamp(acc.y, 0.0, 1.0);
 
 #if ALL
-  // Hera buluta dönüşür: portrenin ışığı bulutun biçimini belirler
+  // Hera turns into a cloud: the light of the portrait shapes the cloud
   float ghost = 0.0;
   if (uPortrait > 0.001) {
     vec2 warp = (vec2(fbm(p * 3.2 + uTime * 0.05), fbm(p * 3.2 + 9.0 - uTime * 0.04)) - 0.47) * mix(0.42, 0.045 + uLevel * 0.05, uPortrait);
@@ -164,7 +164,7 @@ void main(){
     vec2 uv = vec2(q.x, -q.y) * 0.5 + 0.5;
     vec3 c = textureLod(uQueen, clamp(uv, 0.0, 1.0), 2.2).rgb;
     float lum = dot(c, vec3(0.34, 0.5, 0.16));
-    // Boş tuvali değil, yalnızca figürü al
+    // Take only the figure, not the empty canvas
     float fig = 1.0 - smoothstep(0.42, 1.0, length(vec2((uv.x - 0.5) * 1.28, (uv.y - 0.31) * 1.15)) * 1.75);
     fig *= smoothstep(0.66, 0.40, uv.y + (fbm(p * 4.0) - 0.45) * 0.18);
     float curd = 0.82 + 0.36 * (puffs(p * 5.0 + warp * 4.0) - 0.4);
@@ -192,11 +192,11 @@ void main(){
 #endif
   outColor = vec4(clamp(tone, 0.0, 1.0), dens, clamp(rain + shine, 0.0, 1.0), 1.0);
 }`;
-/** Açılışta yalnızca saçak ve küme görünür; bu sürüm çok daha çabuk derlenir. */
+/** Only cirrus and cumulus show at the opening; this version compiles much faster. */
 export const FIRST_CLOUD_FRAG = cloudFrag(false);
 export const CLOUD_FRAG = cloudFrag(true);
 
-/** 2. geçiş (tam çözünürlük): renk ve oyma baskı çizgileri. Çizgiler sesle dalgalanır. */
+/** Pass 2 (full resolution): colour and engraved print lines. The lines sway with sound. */
 export const PRINT_FRAG = /* glsl */ `#version 300 es
 precision highp float;
 out vec4 outColor;
@@ -208,7 +208,7 @@ uniform vec3 uBands;
 uniform float uLevel;
 uniform vec3 uTop, uHorizon, uLight, uShade;
 uniform float uFlash;
-uniform sampler2D uReal;   // Olympos: kendi renginde, gerçekçi
+uniform sampler2D uReal;   // Olympus: in its own colours, realistic
 uniform float uPresence;
 ${NOISE_GLSL}
 
@@ -230,7 +230,7 @@ void main(){
   vec3 cloud = mix(uShade, uLight, smoothstep(0.12, 0.88, tone + tooth * 0.05));
   vec3 col = mix(sky, cloud, dens);
 
-  // Satır aralığı CSS pikseline bağlı kalır, her ekranda aynı incelikte görünür
+  // Line spacing is tied to CSS pixels, equally fine on every screen
   float px = uRes.y / uDpr;
   float wob = sin(p.x * 5.0 + uTime * 0.5) * 0.004
             + sin(p.x * 21.0 - uTime * 2.6) * 0.006 * uBands.y
@@ -238,12 +238,12 @@ void main(){
             + sin(p.x * 63.0 + uTime * 6.0) * 0.003 * uBands.z;
   float aa = 0.22;
 
-  // Gökte yatay satırlar, yukarı çıktıkça kalınlaşır
+  // Horizontal lines in the sky, thicker towards the top
   float skyInk = (0.10 + 0.30 * smoothstep(-0.3, 0.55, p.y)) * (1.0 - dens);
   float skyLine = engrave((p.y + wob) * px / 5.0, skyInk, aa) * step(0.01, skyInk);
   col = mix(col, uTop * 0.72, skyLine * 0.34 * (1.0 - dens));
 
-  // Bulutun gölgesinde forma sarılan taramalar
+  // Hatching that wraps the form in the shadow of the cloud
   float shadow = smoothstep(0.62, 0.12, tone) * dens;
   float a1 = engrave((p.y * 0.72 + p.x * 0.55 + tone * 0.10 + wob) * px / 4.6, shadow * 0.55, aa);
   float a2 = engrave((p.y * 0.72 - p.x * 0.62 - tone * 0.08) * px / 5.2, max(0.0, shadow - 0.45) * 0.75, aa);
@@ -254,7 +254,7 @@ void main(){
   col += uFlash * (0.25 + 0.6 * dens * tone) * uLight;
   col += grain * 0.035 + tooth * 0.02;
 
-  // Fırtına yarılır, arkasından gerçek Olympos görünür
+  // The storm splits and the real Olympus shows behind it
   if (uPresence > 0.001) {
     vec2 px1 = 1.2 / vec2(textureSize(uReal, 0));
     vec3 r = texture(uReal, uv).rgb;

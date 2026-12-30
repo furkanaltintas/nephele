@@ -1,26 +1,26 @@
 /**
- * Müze taramasını (STL) web için küçültür.
+ * Shrinks a museum scan (STL) for the web.
  *
- *   npm run statue -- <ad> [köşe sayısı]
+ *   npm run statue -- <name> [vertex count]
  *
- * art-source/heykel/<ad>.stl okunur, public/statues/<ad>.bin yazılır.
- * Dosya gzip'lidir: köşe sayısı, üçgen sayısı, kutu boyu; ardından konum (u16),
- * normal (i8), kuytuluk (u8) ve fark kodlu üçgenler. Eksenler: x sağ, y yukarı, z ileri.
+ * Reads art-source/statues/<name>.stl, writes public/statues/<name>.bin.
+ * The file is gzipped: vertex count, triangle count, box size; then position (u16),
+ * normal (i8), occlusion (u8) and delta-coded triangles. Axes: x right, y up, z forward.
  */
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { gzipSync } from "node:zlib";
 
 const [name, wanted = "60000"] = process.argv.slice(2);
-if (!name) throw new Error("Heykel adı ver: npm run statue -- athena");
+if (!name) throw new Error("Name a statue: npm run statue -- athena");
 
-const { pos, tri } = weld(readFileSync(`art-source/heykel/${name}.stl`));
-console.log(name, "kaynak:", pos.length / 3, "köşe");
+const { pos, tri } = weld(readFileSync(`art-source/statues/${name}.stl`));
+console.log(name, "source:", pos.length / 3, "vertices");
 const normal = normals(pos, tri);
 const small = simplify(pos, tri, normal, Math.min(65000, Number(wanted)));
 const shade = occlusion(small);
 write(small, shade);
 
-/** Aynı noktayı paylaşan köşeleri birleştirir ve z yukarı ekseni y yukarıya çevirir */
+/** Welds vertices that share a point and turns z-up into y-up */
 function weld(file) {
   const count = file.readUInt32LE(80);
   const seen = new Map();
@@ -51,7 +51,7 @@ function face(p, a, b, c) {
 
 function normals(p, t) {
   const n = new Float64Array(p.length);
-  // Eksen değişimi sarım yönünü çevirdi; üçgenler weld içinde geri çevrildi
+  // Swapping axes flipped the winding; weld already flipped the triangles back
   for (let i = 0; i < t.length; i += 3) {
     const f = face(p, t[i], t[i + 1], t[i + 2]);
     for (let k = 0; k < 3; k++) for (let c = 0; c < 3; c++) n[t[i + k] * 3 + c] += f[c];
@@ -59,7 +59,7 @@ function normals(p, t) {
   return n;
 }
 
-/** İkinci dereceden hata ölçüsüyle kenar çökertme (Garland ve Heckbert) */
+/** Edge collapse with the quadric error metric (Garland and Heckbert) */
 function simplify(pos, tri, normal, target) {
   const n = pos.length / 3;
   const Q = new Float64Array(n * 10);
@@ -90,7 +90,7 @@ function simplify(pos, tri, normal, target) {
       const e = cost(a, b, ...p);
       if (!out || e < out.e) out = { e, p };
     }
-    // Kısa kenarlar önce gitsin: düz alanda üçgenler dengeli kalır
+    // Short edges go first: triangles stay even on flat areas
     out.e += 1e-7 * ((A[0] - B[0]) ** 2 + (A[1] - B[1]) ** 2 + (A[2] - B[2]) ** 2);
     return out;
   };
@@ -134,7 +134,7 @@ function simplify(pos, tri, normal, target) {
   while (live > target && heap.length) {
     const { a, b, s, p } = pop();
     if (gone[a] || gone[b] || s !== stamp[a] + stamp[b]) continue;
-    // Üçgeni ters çevirecek çökertmeyi atla
+    // Skip a collapse that would flip a triangle
     const flips = [a, b].some((v) =>
       around[v].some((t) => {
         if (dead[t]) return false;
@@ -169,7 +169,7 @@ function simplify(pos, tri, normal, target) {
     for (const v of near) offer(Math.min(a, v), Math.max(a, v));
   }
 
-  // Üçgenleri dizildikleri sırada numaralandır: farklar küçük, dosya küçük olur
+  // Number the triangles in the order they are laid out: small deltas, small file
   const id = new Int32Array(n).fill(-1);
   const out = { pos: [], normal: [], tri: [] };
   const left = [];
@@ -201,7 +201,7 @@ function simplify(pos, tri, normal, target) {
   return out;
 }
 
-/** Her köşenin göğü ne kadar gördüğü: birçok yönden derinlik haritasıyla ölçülür */
+/** How much sky each vertex sees, measured with depth maps from many directions */
 function occlusion({ pos, normal, tri }) {
   const n = pos.length / 3;
   const seen = new Float64Array(n);
@@ -274,7 +274,7 @@ function write({ pos, normal, tri }, shade) {
     hi[i % 3] = Math.max(hi[i % 3], pos[i]);
   }
   const size = lo.map((v, k) => hi[k] - v);
-  // Birbirini izleyen değerlerin farkı, düz değerden çok daha iyi sıkışır
+  // Deltas between neighbouring values compress far better than the values themselves
   const delta = (values, bytes) => {
     const m = 256 ** bytes;
     const out = Buffer.alloc(values.length * bytes);
@@ -301,5 +301,5 @@ function write({ pos, normal, tri }, shade) {
   const packed = gzipSync(body, { level: 9 });
   mkdirSync("public/statues", { recursive: true });
   writeFileSync(`public/statues/${name}.bin`, packed);
-  console.log(name, "sonuç:", n, "köşe,", tri.length / 3, "üçgen,", Math.round(packed.length / 1024), "KB");
+  console.log(name, "result:", n, "vertices,", tri.length / 3, "triangles,", Math.round(packed.length / 1024), "KB");
 }

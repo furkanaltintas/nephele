@@ -15,7 +15,7 @@ describe("readBands", () => {
     [120, "low"],
     [900, "mid"],
     [5000, "high"],
-  ] as const)("%i Hz sesi %s bandına düşer", (hz, band) => {
+  ] as const)("a sound at %i Hz falls into the %s band", (hz, band) => {
     const b = readBands(tone(hz), RATE);
     const others = (["low", "mid", "high"] as const).filter((k) => k !== band);
     expect(b[band]).toBeGreaterThan(0);
@@ -24,7 +24,7 @@ describe("readBands", () => {
 });
 
 describe("BandLeveler", () => {
-  it("sessizlikte sıfıra iner, ani seste yükselir ve 0..1 içinde kalır", () => {
+  it("drops to zero in silence, rises on a sudden sound and stays within 0..1", () => {
     const lv = new BandLeveler();
     const quiet = { low: 0.02, mid: 0.02, high: 0.02, level: 0.02 };
     for (let i = 0; i < 120; i++) lv.push(quiet, 1 / 60);

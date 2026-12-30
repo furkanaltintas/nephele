@@ -1,6 +1,6 @@
 import { loadImage, textureFromImage, type GL } from "@/lib/gl";
 
-/** scripts/prepare-art.mjs çıktısı. Koordinatlar tabaka yüksekliği = 1 ölçeğindedir. */
+/** Output of scripts/prepare-art.mjs. Coordinates are scaled so that sheet height = 1. */
 export interface TearMap {
   aspect: number;
   cols: number;
@@ -8,7 +8,7 @@ export interface TearMap {
   range: number;
   seamRange: number;
   pieces: { center: [number, number]; box: [number, number, number, number]; area: number }[];
-  /** [x, y, normal x, normal y, parça a, parça b] */
+  /** [x, y, normal x, normal y, piece a, piece b] */
   seams: [number, number, number, number, number, number][][];
 }
 
@@ -22,7 +22,7 @@ export interface Sheet {
 export async function loadSheet(gl: GL, name: string, artFile: string): Promise<Sheet> {
   const [map, art, tear] = await Promise.all([
     fetch(`/art/${name}.json`).then((r) => {
-      if (!r.ok) throw new Error(`${name} haritası yüklenemedi (${r.status})`);
+      if (!r.ok) throw new Error(`Could not load the ${name} map (${r.status})`);
       return r.json() as Promise<TearMap>;
     }),
     loadImage(`/art/${artFile}`),

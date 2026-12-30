@@ -5,28 +5,28 @@ import { sound, type SoundSource } from "./engine";
 import { useSound } from "./useSound";
 
 const CHOICES: { id: Exclude<SoundSource, "file">; label: string }[] = [
-  { id: "wind", label: "Rüzgâr" },
-  { id: "mic", label: "Mikrofon" },
+  { id: "wind", label: "Wind" },
+  { id: "mic", label: "Microphone" },
 ];
 
-/** Gökyüzünün neyi dinleyeceğini seçtirir. */
+/** Lets the visitor choose what the sky listens to. */
 export function SoundDock() {
   const { source, busy, error, fileName } = useSound();
   const input = useRef<HTMLInputElement>(null);
   const item =
     "min-h-11 px-3 sm:px-4 text-[1.125rem] leading-none cursor-pointer transition-colors disabled:cursor-wait " +
-    "aria-pressed:bg-erguvan aria-pressed:text-kagit hover:bg-current/12 aria-pressed:hover:bg-erguvan";
+    "aria-pressed:bg-mulberry aria-pressed:text-paper hover:bg-current/12 aria-pressed:hover:bg-mulberry";
 
   return (
     <div className="relative">
       {error && (
-        <p role="alert" className="absolute bottom-full left-0 mb-2 max-w-[34ch] bg-kagit px-3 py-2 text-kucuk text-kor">
+        <p role="alert" className="absolute bottom-full left-0 mb-2 max-w-[34ch] bg-paper px-3 py-2 text-small text-ember">
           {error}
         </p>
       )}
-      <div role="group" aria-label="Gökyüzü neyi dinlesin" className="flex w-fit items-center gap-x-1 bg-kagit text-murekkep sm:gap-x-2">
+      <div role="group" aria-label="What should the sky hear" className="flex w-fit items-center gap-x-1 bg-paper text-ink sm:gap-x-2">
         <span className="mr-1 ml-4 hidden text-[1.125rem] md:inline">
-          {source === "off" ? "Gökyüzü neyi dinlesin?" : "Gökyüzü dinliyor"}
+          {source === "off" ? "What should the sky hear?" : "The sky is listening"}
         </span>
         {CHOICES.map((c) => (
           <button
@@ -48,7 +48,7 @@ export function SoundDock() {
           title={fileName ?? undefined}
           onClick={() => (source === "file" ? sound.use("off") : input.current?.click())}
         >
-          {fileName ?? "Kendi müziğim"}
+          {fileName ?? "My music"}
         </button>
         <input
           ref={input}

@@ -6,13 +6,13 @@ import "@fontsource/grenze/600.css";
 import "./globals.css";
 
 const description =
-  "Hera’nın on bir parçaya ayrılmış portresi, beş tanrının göğü ve Olympos’un kapısı. Sesinle oynayan bir bulut hikâyesi.";
+  "A portrait of Hera torn into eleven pieces, the skies of five gods and the gate of Olympus. A story of clouds that moves to your voice.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.SITE_URL ?? "http://localhost:3210"),
-  title: { default: "Bulutname", template: "%s | Bulutname" },
+  title: { default: "Nephele", template: "%s | Nephele" },
   description,
-  openGraph: { title: "Bulutname", description, locale: "tr_TR", type: "website" },
+  openGraph: { title: "Nephele", description, locale: "en_GB", type: "website" },
   twitter: { card: "summary_large_image" },
 };
 
@@ -20,7 +20,7 @@ export const viewport: Viewport = { themeColor: "#7fae9f", viewportFit: "cover" 
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="tr">
+    <html lang="en">
       <body>{children}</body>
     </html>
   );

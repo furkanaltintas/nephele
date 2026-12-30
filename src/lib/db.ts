@@ -4,11 +4,11 @@ import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
 import { VOICE_MIGRATIONS } from "@/modules/voices/server/migrations";
 
-/** Her modül kendi göçlerini verir; sıra değişmez, yalnızca sona eklenir. */
+/** Each module brings its own migrations; the order never changes, new ones go at the end. */
 const MIGRATIONS: string[] = [...VOICE_MIGRATIONS];
 
 function open() {
-  const file = process.env.DATABASE_FILE ?? path.join(process.cwd(), "data", "bulutname.db");
+  const file = process.env.DATABASE_FILE ?? path.join(process.cwd(), "data", "nephele.db");
   if (file !== ":memory:") mkdirSync(path.dirname(/* turbopackIgnore: true */ file), { recursive: true });
   const db = new DatabaseSync(file, { timeout: 5000 });
   db.exec("PRAGMA journal_mode = WAL; PRAGMA foreign_keys = ON;");
@@ -29,8 +29,8 @@ export function migrate(db: DatabaseSync) {
   }
 }
 
-const store = globalThis as unknown as { __bulutnameDb?: DatabaseSync };
+const store = globalThis as unknown as { __nepheleDb?: DatabaseSync };
 
 export function getDb() {
-  return (store.__bulutnameDb ??= open());
+  return (store.__nepheleDb ??= open());
 }

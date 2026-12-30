@@ -1,23 +1,23 @@
 import type { WindMix } from "@/modules/audio/wind";
 import { KINGDOMS, type KingdomId } from "@/modules/kingdoms";
-import type { OlymposState } from "@/modules/olympos/pass";
+import type { OlympusState } from "@/modules/olympus/pass";
 import type { SheetPose } from "@/modules/paper/pose";
 import type { RGB } from "@/modules/sky/renderer";
 import type { StatueState } from "@/modules/statues/pass";
 import type { StatueId } from "@/modules/statues/scenes";
 
 /**
- * Hikâyenin tek doğruluk kaynağı. Yolculuktaki yer bir "vuruş" sayısıdır,
- * bu dosya o vuruştaki bütün sahneyi üretir. Durum tutmaz; bu yüzden geri
- * gidince her şey aynı yoldan geri döner.
+ * The single source of truth for the story. A place in the journey is a number of
+ * "beats", and this file produces the whole scene for that beat. It keeps no state, so
+ * going back retraces exactly the same path.
  */
-const GOD_BEATS = { kagit: 1.05, heykel: 1.35 };
+const GOD_BEATS = { paper: 1.05, statue: 1.35 };
 
-export type SceneId = "acilis" | "kura" | KingdomId | "birlesme" | "yanis" | "nephele" | "kapi" | "avlu" | "olympos";
+export type SceneId = "opening" | "lots" | KingdomId | "mending" | "burning" | "nephele" | "gate" | "court" | "olympus";
 
 export interface Scene {
   id: SceneId;
-  /** Ekran okuyucuya ve ilerleme çubuğuna söylenen ad */
+  /** Name announced to screen readers and on the progress bar */
   label: string;
   from: number;
   to: number;
@@ -30,15 +30,15 @@ const after = (parts: readonly [SceneId, string, number][], start: number) => {
 
 export const SCENES: readonly Scene[] = after(
   [
-    ["acilis", "Açılış", 1],
-    ["kura", "Kura", 1.05],
+    ["opening", "Opening", 1],
+    ["lots", "The lots", 1.05],
     ...KINGDOMS.map((k) => [k.id, k.god, GOD_BEATS[k.form]] as [SceneId, string, number]),
-    ["birlesme", "Ateş", 1.5],
-    ["yanis", "Kâğıt yanıyor", 1.1],
+    ["mending", "The fire", 1.5],
+    ["burning", "The paper burns", 1.1],
     ["nephele", "Nephele", 1.1],
-    ["kapi", "Olympos’un kapısı", 1.7],
-    ["avlu", "Eirene’nin avlusu", 1.4],
-    ["olympos", "Olympos", 1.2],
+    ["gate", "The gate of Olympus", 1.7],
+    ["court", "Eirene’s court", 1.4],
+    ["olympus", "Olympus", 1.2],
   ],
   0,
 );
@@ -63,7 +63,7 @@ export function track(keys: readonly Key<number>[], beat: number) {
   return a + (b - a) * t;
 }
 
-/** Duraksız geçen eğri: kamera ara noktalarda yavaşlamaz (Catmull-Rom). */
+/** A curve without stops: the camera does not slow down at the points in between (Catmull-Rom). */
 function glide(keys: readonly Key<readonly number[]>[], beat: number) {
   let i = 0;
   while (i < keys.length - 2 && beat > keys[i + 1][0]) i++;
@@ -83,7 +83,7 @@ function glide(keys: readonly Key<readonly number[]>[], beat: number) {
 const hex = (h: string): RGB => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255) as unknown as RGB;
 const mix = (a: RGB, b: RGB, t: number): RGB => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 
-/** saçak, küme, katman, nimbus, tül, yumak */
+/** cirrus, cumulus, stratus, nimbus, cirrostratus, cirrocumulus */
 export type Kinds = readonly [number, number, number, number, number, number];
 
 interface Weather {
@@ -107,15 +107,15 @@ const GOD_SKY: Record<KingdomId, readonly [string, string, string, string]> = {
   eos: ["#a98f9c", "#f3cdb4", "#fbe9d6", "#b98a8e"],
   zeus: ["#1c2633", "#6b5049", "#cfae98", "#2b2f3d"],
   artemis: ["#25304a", "#6f83a0", "#dfe6ea", "#55698a"],
-  afrodit: ["#35607c", "#b87f78", "#f0c8b4", "#7a5f78"],
+  aphrodite: ["#35607c", "#b87f78", "#f0c8b4", "#7a5f78"],
 };
 
-const F = scene("birlesme").from;
-const B = scene("yanis").from;
+const F = scene("mending").from;
+const B = scene("burning").from;
 const N = scene("nephele").from;
-const K = scene("kapi").from;
-const A = scene("avlu").from;
-const O = scene("olympos").from;
+const K = scene("gate").from;
+const A = scene("court").from;
+const O = scene("olympus").from;
 
 const SKY: Key<Weather>[] = [
   [0, weather([0, 1, 0, 0, 0, 0], "#7fae9f", "#dcd9c2", "#f7e4d9", "#b98893")],
@@ -134,7 +134,7 @@ const SKY: Key<Weather>[] = [
   [LAST_BEAT, weather([0, 0, 0, 1, 0, 0], "#16202f", "#4c6b71", "#d5e2da", "#22304a")],
 ];
 
-/** Kamera yolu, metre. Kapı z = 0'da, merdiven önünde, avlu arkasındadır. */
+/** Camera path in metres. The gate is at z = 0, the stairs in front, the court behind. */
 const CAMERA: Key<readonly [number, number, number]>[] = [
   [K - 0.4, [-3.6, -1.9, -21]],
   [K + 0.5, [-2.0, -1.2, -15.5]],
@@ -159,19 +159,19 @@ const AIM: Key<readonly [number, number, number]>[] = [
 export interface Frame {
   sky: Weather & { rain: number; portrait: number };
   hera: SheetPose;
-  /** Parçalar birleşirken yarıklarda yanan ateş */
+  /** Fire burning in the gaps while the pieces join */
   forge: number;
-  /** Kâğıdın bütünüyle yanması */
+  /** The whole paper burning */
   burn: number;
   gods: { id: KingdomId; pose: SheetPose }[];
-  olympos: OlymposState;
+  olympus: OlympusState;
   statue: StatueState | null;
   wind: WindMix;
-  /** Yazı koyu zeminde mi duruyor */
+  /** Is the text on a dark ground */
   night: boolean;
 }
 
-/** `view` = ekran eni / boyu */
+/** `view` = screen width / height */
 export function sampleStory(beat: number, view: number): Frame {
   const narrow = view < 0.9;
   const w = locate(SKY, beat);
@@ -186,13 +186,13 @@ export function sampleStory(beat: number, view: number): Frame {
   };
 
   const fit = Math.min(narrow ? 1.3 : 1.72, (view * 2 * 0.98) / 0.8);
-  // Dar ekranda yazı resmin altında durur, resim ona yer açar
+  // On narrow screens the text sits below the image, and the image makes room for it
   const shrink = narrow ? track([[F - 0.2, 1], [F, 0.86], [B, 0.86], [B + 0.3, 1]], beat) : 1;
   const hera: SheetPose = {
     x: narrow ? 0 : view * track([[F, 0.3], [B - 0.25, 0.3], [B + 0.15, 0]], beat) * (beat < 4 ? 0 : 1),
     y: narrow
       ? track([[0, -0.1], [1, 0.1], [F, 0.36], [B - 0.2, 0.36], [B + 0.2, 0.16]], beat)
-      : track([[0, -0.42], [1.2, -0.1], [F, 0], [B + 0.7, 0], [N + 0.35, 0.24]], beat),
+      : track([[0, -0.66], [1.2, -0.1], [F, 0], [B + 0.7, 0], [N + 0.35, 0.24]], beat),
     scale: fit * shrink * track([[0, 0.98], [1, 1.02], [F, 1], [B, 1.04], [N, 1.14]], beat),
     spread: track([[0, 0.17], [0.7, 0.24], [2.0, 2.6], [F - 0.05, 1.7], [F + 0.45, 0.36], [F + 1.2, 0]], beat),
     tilt: track([[0, 0], [2, 0.3], [F - 0.1, -0.5], [F + 0.7, 0]], beat),
@@ -201,7 +201,7 @@ export function sampleStory(beat: number, view: number): Frame {
 
   const godScale = narrow ? Math.min(1.12, fit * 0.88) : Math.min(1.62, view * 1.05);
   const gods = KINGDOMS.flatMap((k, i) => {
-    if (k.form !== "kagit") return [];
+    if (k.form !== "paper") return [];
     const s = scene(k.id);
     const local = (beat - s.from) / (s.to - s.from);
     const side = i % 2 ? -1 : 1;
@@ -218,8 +218,8 @@ export function sampleStory(beat: number, view: number): Frame {
     return [{ id: k.id, pose }];
   });
 
-  // Gök iki sahne arasında kapanır, heykel bulutların arkasından çıkar
-  const at = KINGDOMS.findIndex((k) => k.form === "heykel" && beat > scene(k.id).from && beat < scene(k.id).to);
+  // The sky closes between two scenes, the statue comes out from behind the clouds
+  const at = KINGDOMS.findIndex((k) => k.form === "statue" && beat > scene(k.id).from && beat < scene(k.id).to);
   let statue: StatueState | null = null;
   if (at >= 0) {
     const s = scene(KINGDOMS[at].id);
@@ -240,7 +240,7 @@ export function sampleStory(beat: number, view: number): Frame {
     forge: track([[F, 0], [F + 0.4, 1], [B, 0.85]], beat),
     burn: track([[B, 0], [N + 0.1, 1]], beat),
     gods,
-    olympos: {
+    olympus: {
       presence,
       eye: glide(CAMERA, beat),
       aim: glide(AIM, beat),
@@ -248,9 +248,9 @@ export function sampleStory(beat: number, view: number): Frame {
     },
     statue,
     wind: {
-      sacak: (kind[0] + kind[4] * 0.6 + kind[5] * 0.4) * outdoors + track([[A, 0], [O, 0.5]], beat),
-      kume: (kind[1] * 0.8 + kind[5] * 0.3 + kind[3] * 0.6) * outdoors + track([[K, 0], [K + 0.8, 0.35], [A + 0.3, 0.1]], beat),
-      katman: (kind[2] + kind[4] * 0.5) * outdoors + track([[K, 0], [A, 0.6]], beat),
+      cirrus: (kind[0] + kind[4] * 0.6 + kind[5] * 0.4) * outdoors + track([[A, 0], [O, 0.5]], beat),
+      cumulus: (kind[1] * 0.8 + kind[5] * 0.3 + kind[3] * 0.6) * outdoors + track([[K, 0], [K + 0.8, 0.35], [A + 0.3, 0.1]], beat),
+      stratus: (kind[2] + kind[4] * 0.5) * outdoors + track([[K, 0], [A, 0.6]], beat),
       fire: track([[F, 0], [F + 0.4, 0.8], [B + 0.3, 1], [N, 0]], beat) + track([[K, 0], [K + 0.6, 0.25], [A + 0.4, 0]], beat),
       rain: sky.rain * outdoors,
     },
@@ -258,17 +258,19 @@ export function sampleStory(beat: number, view: number): Frame {
   };
 }
 
-/** Sahne yazısının görünürlüğü ve kendi içindeki ilerlemesi */
+/** Visibility of a scene's text and its own progress */
 export function sceneText(id: SceneId, beat: number) {
   const index = SCENES.findIndex((x) => x.id === id);
-  const s = SCENES[index];
+  const s: Scene | undefined = SCENES[index];
+  // Names come from the page; one that is not in the timeline stays hidden
+  if (!s) return { t: 0, enter: 0, leave: 1, visible: false };
   const t = (beat - s.from) / (s.to - s.from);
   const enter = index === 0 ? 1 : ease(clamp((t - 0.08) / 0.2));
   const leave = index === SCENES.length - 1 ? 0 : ease(clamp((t - 0.8) / 0.18));
   return { t: clamp(t), enter, leave, visible: enter * (1 - leave) > 0.01 };
 }
 
-/** Yazının tam okunduğu aralık. Yolculuk durunca en yakın durağa kayar. */
+/** Range in which the text is fully readable. The journey settles at the nearest stop. */
 export function restZone(s: Scene): [number, number] {
   const len = s.to - s.from;
   const first = s === SCENES[0];

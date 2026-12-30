@@ -40,9 +40,9 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 
-# veri ve kaynak tablolar
+# data and source artwork
 /data/
 /art-source/
 
-# yerel araçlar
+# local tools
 /AGENTS.md

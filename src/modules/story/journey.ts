@@ -1,6 +1,6 @@
 import { LAST_BEAT, restZone, sceneAt, scene, SCENES, type SceneId } from "./timeline";
 
-/** Bir ekran boyu tekerlek hareketi kaç vuruş eder */
+/** How many beats one screen of wheel movement is worth */
 const WHEEL = 0.95;
 const TOUCH = 1.7;
 const IDLE = 0.55;
@@ -9,8 +9,8 @@ const clampBeat = (b: number) => Math.min(LAST_BEAT, Math.max(0, b));
 const inside = (t: EventTarget | null, selector: string) => t instanceof Element && !!t.closest(selector);
 
 /**
- * Sayfa kaymaz; tekerlek, parmak ve tuşlar hikâyedeki yeri değiştirir.
- * Hareket durunca yer, yazının tam okunduğu en yakın durağa kendiliğinden oturur.
+ * The page does not scroll; wheel, finger and keys change the place in the story.
+ * When movement stops, the place settles at the nearest stop where the text is fully readable.
  */
 export class Journey {
   goal = 0;
@@ -25,7 +25,7 @@ export class Journey {
     target.addEventListener(
       "wheel",
       (e) => {
-        if (e.ctrlKey) return; // Yakınlaştırma tarayıcının işi
+        if (e.ctrlKey) return; // Zooming is the browser's job
         e.preventDefault();
         const unit = e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? innerHeight : 1;
         const d = Math.max(-0.32, Math.min(0.32, ((e.deltaY || e.deltaX) * unit * WHEEL) / 800));
@@ -93,7 +93,7 @@ export class Journey {
     this.dir = by;
   }
 
-  /** Her karede çağrılır */
+  /** Called every frame */
   settle(dt: number, instant: boolean) {
     this.idle += dt;
     if (this.touchY !== null || this.idle < IDLE) return;
@@ -117,8 +117,8 @@ export class Journey {
       ArrowUp: () => this.step(-1),
       ArrowLeft: () => this.step(-1),
       PageUp: () => this.step(-1),
-      Home: () => this.go("acilis"),
-      End: () => this.go("olympos"),
+      Home: () => this.go("opening"),
+      End: () => this.go("olympus"),
     };
     if (!onControl) act[" "] = () => this.step(e.shiftKey ? -1 : 1);
     const fn = act[e.key];

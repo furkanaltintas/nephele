@@ -14,7 +14,7 @@ export interface VoiceRecord {
   createdAt: string;
 }
 
-/** Depo sözleşmesi. PostgreSQL'e geçişte yalnızca bu arayüzün yeni bir uygulaması yazılır. */
+/** Storage contract. Moving to PostgreSQL only takes a new implementation of this interface. */
 export interface VoiceRepository {
   list(q: { kingdom?: KingdomId; before?: number; limit: number }): VoiceRecord[];
   add(v: { name: string | null; kingdom: KingdomId; envelope: number[]; ownerHash: string }): VoiceRecord;
@@ -73,7 +73,7 @@ export function sqliteVoices(db: DatabaseSync): VoiceRepository {
       return db.prepare("DELETE FROM voices WHERE id = ? AND owner_hash = ?").run(id, ownerHash).changes === 1;
     },
     totals() {
-      const totals: KingdomTotals = { athena: 0, eos: 0, zeus: 0, artemis: 0, afrodit: 0 };
+      const totals: KingdomTotals = { athena: 0, eos: 0, zeus: 0, artemis: 0, aphrodite: 0 };
       const rows = db.prepare("SELECT kingdom, COUNT(*) AS n FROM voices GROUP BY kingdom").all() as unknown as {
         kingdom: KingdomId;
         n: number;

@@ -3,13 +3,13 @@ import { NOISE_GLSL } from "@/lib/gl";
 export const PAPER_VERT = /* glsl */ `#version 300 es
 layout(location = 0) in vec2 aGrid;
 uniform mat4 uModel;
-uniform vec4 uBox;      // tabakada sol, üst, sağ, alt
+uniform vec4 uBox;      // on the sheet: left, top, right, bottom
 uniform vec2 uCenter;
 uniform vec2 uCurlDir;
 uniform float uCurl;
 uniform float uScale;
 uniform float uFocal;
-uniform float uView;    // ekran en / boy
+uniform float uView;    // screen width / height
 uniform vec2 uShift;
 out vec2 vSheet;
 out vec3 vNormal;
@@ -33,21 +33,21 @@ in vec3 vNormal;
 out vec4 outColor;
 uniform sampler2D uArt;
 uniform sampler2D uTear;
-uniform vec2 uAtlas;     // sütun, satır
+uniform vec2 uAtlas;     // column, row
 uniform float uAspect;
 uniform float uCell;
 uniform float uSeamCell;
 uniform float uRange;
 uniform float uSeamRange;
-uniform float uPass;     // 0 gölge, 1 kâğıt, 2 alev
-uniform float uRim;      // yırtık lif genişliği
+uniform float uPass;     // 0 shadow, 1 paper, 2 flame
+uniform float uRim;      // width of the torn fibre
 uniform float uBurn;
 uniform float uTime;
-uniform float uHeat;     // sesle artan kor
+uniform float uHeat;     // embers that grow with sound
 uniform float uFade;
 uniform float uSeed;
-uniform float uForge;    // birleşirken yarıklarda yanan ateş
-uniform sampler2D uVoice; // her satır bir ses: alevin boyu
+uniform float uForge;    // fire burning in the gaps while joining
+uniform sampler2D uVoice; // one voice per row: height of the flame
 uniform float uVoiceRow;
 ${NOISE_GLSL}
 
@@ -57,7 +57,7 @@ float cell(float index, vec2 uv){
   return texture(uTear, (c + clamp(uv, inset, 1.0 - inset)) / uAtlas).r;
 }
 
-// Parçanın kenarına uzaklık. Harita tabakanın dışını bilmez; dışarı çıktıkça biz artırırız
+// Distance to the edge of the piece. The map does not know the outside of the sheet; we extend it there
 float edge(vec2 s){
   vec2 uv = vec2(s.x / uAspect, s.y);
   vec2 over = max(abs(uv - 0.5) - 0.497, 0.0) * vec2(uAspect, 1.0);
@@ -73,7 +73,7 @@ float ashAt(vec2 s, float seam){
 }
 float voiceAt(vec2 s){ return texture(uVoice, vec2(fract(s.x * 1.3 + s.y * 0.9), uVoiceRow)).r; }
 
-// Yanan kenardan yukarı doğru uzayan diller
+// Tongues rising from the burning edge
 vec4 flames(vec2 s){
   float v = voiceAt(s);
   float tall = (0.030 + 0.050 * v + 0.050 * uHeat) * mix(uForge, 1.0, step(0.001, uBurn));
@@ -101,7 +101,7 @@ void main(){
   float d = edge(vSheet);
   float seam = seamAt(vSheet);
   if (d < -0.055) discard;
-  float ash = 1.0;                // < 0 ise yandı
+  float ash = 1.0;                // burnt when < 0
   if (uBurn > 0.0) ash = ashAt(vSheet, seam);
 
   if (uPass < 0.5) {
@@ -119,14 +119,14 @@ void main(){
 
   vec3 art = texture(uArt, uv).rgb;
 
-  // Yırtığın beyaz lifi: genişliği kenar boyunca değişir
+  // White fibre of the tear: its width varies along the edge
   float rimW = uRim * (0.0022 + 0.0165 * smoothstep(0.28, 0.85, vnoise(vSheet * 11.0 + uSeed * 3.1)));
   float rim = 1.0 - smoothstep(rimW - 0.0012, rimW + 0.0012, e + (vnoise(vSheet * 160.0) - 0.5) * 0.003);
   vec3 fibre = vec3(0.955, 0.945, 0.925) - 0.10 * vnoise(vSheet * vec2(260.0, 190.0)) - 0.10 * smoothstep(0.004, 0.0, e);
   vec3 col = mix(art, fibre, rim);
   col *= 1.0 - 0.16 * smoothstep(0.006, 0.0, abs(e - rimW - 0.001)) * (1.0 - rim) * uRim;
 
-  // Kâğıt dokusu ve ışık
+  // Paper texture and light
   vec3 n = normalize(vNormal);
   float side = gl_FrontFacing ? 1.0 : 0.0;
   col = mix(vec3(0.86, 0.85, 0.82), col, side);
@@ -134,7 +134,7 @@ void main(){
   col *= 1.0 + (light - 0.783) * 0.85;
   col += (vnoise(vSheet * 420.0) - 0.5) * 0.035;
 
-  // Birleşme: yarık boyunca is ve kor. Genişliği bırakılmış seslerden gelir
+  // Joining: soot and embers along the gap. Their width comes from the recorded voices
   if (uForge > 0.0) {
     float w = (0.010 + 0.024 * voiceAt(vSheet) + 0.016 * uHeat) * uForge;
     float s = seam + (fbm(vSheet * 32.0) - 0.47) * 0.018;
@@ -145,7 +145,7 @@ void main(){
     col += vec3(1.0, 0.34, 0.07) * ember * 1.5 + vec3(1.0, 0.8, 0.42) * pow(ember, 3.0) * 0.9;
   }
 
-  // Yanma: kavrulma, is, kor
+  // Burning: scorch, soot, embers
   if (uBurn > 0.0) {
     float scorch = smoothstep(0.20, 0.0, ash);
     float soot = smoothstep(0.055, 0.004, ash);
@@ -161,7 +161,7 @@ void main(){
 }`;
 
 export const EMBER_VERT = /* glsl */ `#version 300 es
-layout(location = 0) in vec4 aEmber; // x, y, tohum, hız
+layout(location = 0) in vec4 aEmber; // x, y, seed, speed
 uniform float uTime;
 uniform float uView;
 uniform float uPx;

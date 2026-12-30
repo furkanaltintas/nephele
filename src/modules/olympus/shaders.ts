@@ -15,7 +15,7 @@ vec3 film(vec3 c){
 }
 `;
 
-/** Taş dokusunun kaynağı: kenarları birbirine oturan gürültü, bir kez çizilir. */
+/** Source of the stone texture: tileable noise, drawn once. */
 export const GRAIN_FRAG = /* glsl */ `${HEAD}
 out vec4 outColor;
 uniform vec2 uRes;
@@ -101,7 +101,7 @@ void main(){
 
   vec3 base; float bump; float gloss = 0.0; float power = 24.0;
   if (vMat < 0.5 || (vMat > 2.5 && vMat < 3.5)) {
-    // Eskimiş mermer: ton farkı, yağmur akıntısı, pas, kılcal çatlak
+    // Weathered marble: tone variation, rain streaks, rust, hairline cracks
     base = mix(vec3(0.62, 0.53, 0.42), vec3(0.88, 0.81, 0.70), smoothstep(0.30, 0.66, broad.r * 0.6 + fine.r * 0.4));
     base *= 0.82 + 0.30 * vTone;
     base *= 0.72 + 0.56 * fine.g;
@@ -140,7 +140,7 @@ void main(){
     bump = tuft * 0.10 + fine.b * 0.03;
   }
 
-  // Yüksekliğin ekran türevinden pürüz (Mikkelsen)
+  // Bump from the screen derivatives of the height (Mikkelsen)
   float hx = dFdx(bump), hy = dFdy(bump);
   vec3 r1 = cross(dy, n), r2 = cross(n, dx);
   float det = dot(dx, r1);
@@ -154,14 +154,14 @@ void main(){
     + mix(vec3(0.30, 0.20, 0.16), vec3(0.30, 0.38, 0.52), up) * 0.72
     + vec3(0.95, 0.45, 0.28) * 0.28 * max(n.z, 0.0) * smoothstep(0.0, 4.0, vWorld.z);
 
-  // Kapı önündeki iki ateş; kalın seslerle parlar
+  // The two fires before the gate; they flare with low sounds
   float flick = 1.0 + 0.18 * sin(uTime * 11.0) * sin(uTime * 7.3) + uBands.x * 1.6;
   for (int i = 0; i < 2; i++) {
     vec3 l = vec3(i == 0 ? -5.35 : 5.35, 2.5, -2.95) - vWorld;
     float d2 = dot(l, l);
     light += vec3(1.0, 0.42, 0.13) * 1.9 * flick * max(dot(n, l) / sqrt(d2) * 0.8 + 0.2, 0.0) / (0.5 + d2);
   }
-  // Aralanan kapıdan merdivene dökülen ışık
+  // Light spilling onto the stairs from the opening door
   if (vWorld.z < 0.4 && uDoor > 0.01) {
     float gap = 1.72 * (1.0 - cos(uDoor * 1.32));
     float beam = smoothstep(gap + 0.4 - 0.10 * vWorld.z, gap * 0.5, abs(vWorld.x)) * exp(vWorld.z * 0.16);
@@ -183,7 +183,7 @@ void main(){
 const SCREEN_RAY = /* glsl */ `
 uniform vec2 uRes;
 uniform vec3 uEye;
-uniform mat3 uAxes;     // sağ, yukarı, ileri
+uniform mat3 uAxes;     // right, up, forward
 uniform float uFocal;
 vec3 ray(){
   vec2 p = (gl_FragCoord.xy - 0.5 * uRes) / uRes.y;
@@ -237,7 +237,7 @@ void main(){
       vec3 m = mix(rock, glow, high * (1.0 - near * 0.8));
       c = mix(m, vec3(0.50, 0.31, 0.30), clamp(0.10 + 0.62 * smoothstep(0.10, -0.03, v + (fbm(vec2(u * 3.0 + uTime * 0.01, v * 9.0)) - 0.5) * 0.10), 0.0, 1.0));
     }
-    // Eteklerdeki bulut denizi
+    // The sea of clouds at the foothills
     float top = 0.015 + 0.05 * (fbm(vec2(u * 2.4 + uTime * 0.006, 2.0)) - 0.4);
     if (v < top + 0.03) {
       vec2 g = vec2(u, -1.0) / max(0.05, 0.20 - v);
@@ -249,10 +249,10 @@ void main(){
   outColor = vec4(film(c), 1.0);
 }`;
 
-/** Yüzü kameraya dönük levhalar: heykel ve ateş */
+/** Cards that face the camera: statue and fire */
 export const CARD_VERT = /* glsl */ `${HEAD}
 uniform mat4 uView;
-uniform vec4 uCard;     // alt orta nokta, genişlik
+uniform vec4 uCard;     // bottom centre point, width
 uniform float uTall, uMirror;
 out vec2 vUv; out vec3 vWorld;
 void main(){
@@ -322,7 +322,7 @@ void main(){
   float far = distance(uEye, vWorld);
   vec2 a = texture(uGrain, p * 0.10 + vec2(uTime * 0.010, uTime * 0.006)).rg;
   vec2 b = texture(uGrain, p * 0.17 - vec2(uTime * 0.008, uTime * 0.012) + 0.4).rg;
-  // Orta sesler suyu dalgalandırır
+  // Middle tones ripple the water
   vec2 w = (a + b - 1.0) * (0.045 + 0.16 * uBands.y + 0.05 * uBands.z);
   float rings = sin(length(p - vec2(0.0, 14.0)) * 9.0 - uTime * 7.0) * uBands.x * 0.012;
   vec2 uv = gl_FragCoord.xy / uRes + (w + rings) * vec2(0.55, 1.0) * smoothstep(0.5, 4.0, far);
@@ -333,7 +333,7 @@ void main(){
   outColor = vec4(mix(deep, mir * 0.94, fres), 1.0);
 }`;
 
-/** Köşelerdeki gölgelenme ve kapı aralığındaki ışık */
+/** Shading in the corners and light in the gap of the door */
 export const FINISH_FRAG = /* glsl */ `${HEAD}
 out vec4 outColor;
 uniform sampler2D uColor, uDepth;

@@ -1,6 +1,6 @@
 import { startProgram, type GL, type PendingProgram, type Program } from "./gl";
 
-/** Gerçekçi sahnelerin (Olympos ve heykeller) ortak çizim araçları. */
+/** Drawing tools shared by the realistic scenes (Olympus and the statues). */
 export type Vec3 = readonly [number, number, number];
 
 export const NEAR = 0.15;
@@ -14,14 +14,14 @@ export const unit = (a: Vec3): Vec3 => {
   const l = Math.hypot(...a) || 1;
   return [a[0] / l, a[1] / l, a[2] / l];
 };
-/** Satırları verilen matrisi sütun sıralı diziye çevirir */
+/** Turns a matrix given by rows into a column-major array */
 export const rows = (...r: [Vec3, number][]) => {
   const m = new Float32Array(16);
   r.forEach(([v, w], i) => [...v, w].forEach((x, c) => (m[c * 4 + i] = x)));
   return m;
 };
 
-/** Işıktan bakan dik izdüşüm; verilen kutuyu sıkıca sarar */
+/** Orthographic projection seen from the light, tight around the given box */
 export function lightMatrix(light: Vec3, lo: Vec3, hi: Vec3) {
   const s = unit(light);
   const r = unit(cross([0, 1, 0], s));
@@ -44,7 +44,7 @@ export interface View {
   axes: Float32Array;
   eye: Vec3;
   focal: number;
-  /** Görüntünün ekranda kaydırılması, -1..1 */
+  /** Shift of the image on screen, -1..1 */
   shift: readonly [number, number];
 }
 
@@ -99,7 +99,7 @@ export interface Target {
   size: readonly [number, number];
 }
 
-/** Sahnelerin paylaştığı tamponlar: aynı anda yalnızca bir sahne çizilir. */
+/** Buffers shared by the scenes: only one scene is drawn at a time. */
 export class SceneFrame {
   size: [number, number] = [1, 1];
   private stale = true;
@@ -118,7 +118,7 @@ export class SceneFrame {
     this.stale = true;
   }
 
-  /** Kenar yumuşatmalı tampondan düz dokulara aktarır */
+  /** Resolves the antialiased buffer into plain textures */
   resolve() {
     const { gl } = this;
     const [w, h] = this.size;
@@ -179,13 +179,13 @@ export class SceneFrame {
   }
 }
 
-/** Derlenmesi ve hesaplanması arkada yürüyen, istenince hazır olan parça */
+/** A part that compiles and computes in the background and is ready on demand */
 export class Warm<T> {
   private value: T | null = null;
   private making: Generator<void, T> | null = null;
   constructor(private make: () => Generator<void, T>) {}
 
-  /** Hazırlığın bir adımını atar; bitince true döner. */
+  /** Takes one step of the preparation; returns true when done. */
   step() {
     if (this.value) return true;
     this.making ??= this.make();
@@ -194,12 +194,12 @@ export class Warm<T> {
     return !!s.done;
   }
 
-  /** Hazır değilse null */
+  /** null until ready */
   get ready() {
     return this.value;
   }
 
-  /** Kalan hazırlığı beklemeden tamamlar */
+  /** Finishes the remaining preparation without waiting */
   finish(): T {
     while (!this.step());
     return this.value!;
@@ -209,7 +209,7 @@ export class Warm<T> {
 export function* compiled<K extends string>(gl: GL, sources: Record<K, readonly [string, string]>): Generator<void, Record<K, Program>> {
   const pending = (Object.entries(sources) as [K, readonly [string, string]][]).map(([k, [v, f]]): [K, PendingProgram] => [k, startProgram(gl, v, f)]);
   yield;
-  // Derleme sürerken en çok birkaç saniye kare vermeyi sürdür
+  // Keep giving frames for a few seconds at most while compiling
   for (let i = 0; i < 400 && !pending.every(([, p]) => p.ready()); i++) yield;
   return Object.fromEntries(pending.map(([k, p]) => [k, p.finish()])) as Record<K, Program>;
 }

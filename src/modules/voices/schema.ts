@@ -14,13 +14,13 @@ export const newVoiceSchema = z.object({
     .pipe(
       z
         .string()
-        .max(NAME_MAX, `Ad en çok ${NAME_MAX} harf olabilir.`)
-        .regex(/^[\p{L}\p{N} .'’-]*$/u, "Adda yalnızca harf, rakam, boşluk, nokta ve kesme olabilir."),
+        .max(NAME_MAX, `A name can have at most ${NAME_MAX} characters.`)
+        .regex(/^[\p{L}\p{N} .'’-]*$/u, "A name can only contain letters, digits, spaces, full stops, apostrophes and hyphens."),
     ),
   envelope: z
     .array(z.number().int().min(0).max(100))
-    .length(ENVELOPE_SIZE, "Ses dalgası eksik.")
-    .refine((e) => e.some((v) => v > 0), "Hiç ses duyulmadı."),
+    .length(ENVELOPE_SIZE, "The waveform is incomplete.")
+    .refine((e) => e.some((v) => v > 0), "No sound was heard."),
   bands: z.object({ low: share, mid: share, high: share }),
 });
 
@@ -38,9 +38,9 @@ export interface VoiceView {
   kingdom: (typeof KINGDOM_IDS)[number];
   envelope: number[];
   createdAt: string;
-  /** Kurulumla gelen örnek kayıt */
+  /** Sample record that ships with the install */
   sample: boolean;
-  /** İsteği yapan kişinin kendi sesi */
+  /** The voice of the person making the request */
   mine: boolean;
 }
 

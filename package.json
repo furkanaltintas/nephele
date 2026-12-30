@@ -1,7 +1,7 @@
 {
-  "name": "bulutname",
+  "name": "nephele",
   "version": "0.1.0",
-  "description": "Olympos tanrıları ve bulutları üzerine, sese duyarlı, tek ekranlık bir hikâye.",
+  "description": "A sound-reactive story of clouds and Greek gods, told on a single screen.",
   "private": true,
   "scripts": {
     "dev": "next dev -p 3210",

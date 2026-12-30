@@ -1,14 +1,14 @@
 /**
- * Kaynak tabloları keser, web boyutlarına indirir ve her tabaka için yırtık haritası üretir.
+ * Cuts the source paintings, scales them for the web and builds a tear map for each sheet.
  *
- *   art-source/tanrilar/hera.jpg   -> public/art/hera.webp, hera-sm.webp, hera-tear.png, hera.json
- *   art-source/tanrilar/eirene.jpg -> public/art/eirene.webp (saydam fonlu heykel)
+ *   art-source/paintings/hera.jpg   -> public/art/hera.webp, hera-sm.webp, hera-tear.png, hera.json
+ *   art-source/paintings/eirene.jpg -> public/art/eirene.webp (statue on a transparent ground)
  *
- * Kullanım: npm run art            hepsi
- *           npm run art -- hera    yalnızca biri
+ * Usage: npm run art            all of them
+ *        npm run art -- hera    just one
  *
- * Yırtık haritası: her parça için işaretli uzaklık alanı (SDF) tek bir gri atlasa dizilir.
- * Son hücre, en yakın yırtığa olan uzaklıktır; yanma efekti oradan başlar.
+ * Tear map: the signed distance field (SDF) of every piece, laid out in one grey atlas.
+ * The last cell is the distance to the nearest tear; the burn effect starts there.
  */
 import fs from "node:fs/promises";
 import path from "node:path";
@@ -21,12 +21,12 @@ const OUT = path.join(ROOT, "public", "art");
 const ASPECT = 0.8;
 const CELL_W = 320;
 const CELL_H = 400;
-/** SDF değer aralığı, tabaka yüksekliği cinsinden. */
+/** SDF range, in units of sheet height. */
 const RANGE = 0.06;
 const SEAM_RANGE = 0.32;
 const SEAM_STEP = 0.0135;
 
-/* ---------- gürültü ---------- */
+/* ---------- noise ---------- */
 
 function hash(n, seed) {
   const x = Math.sin(n * 127.1 + seed * 311.7) * 43758.5453;
@@ -40,7 +40,7 @@ function noise1(x, seed) {
   return (hash(i, seed) * (1 - u) + hash(i + 1, seed) * u) * 2 - 1;
 }
 
-/** Kâğıt yırtığı: geniş salınım + kısa tırtık. */
+/** A paper tear: a wide sway plus a short jagged edge. */
 function tearOffset(s, seed, wobble) {
   return (
     noise1(s * 4.2, seed) * 0.034 * wobble +
@@ -50,9 +50,9 @@ function tearOffset(s, seed, wobble) {
   );
 }
 
-/* ---------- kesikler ---------- */
+/* ---------- cuts ---------- */
 
-/** Kesik: (x, y) noktasından geçen, `angle` derece yönlü, `of` parçasını ikiye bölen çizgi. */
+/** A cut: a line through (x, y) at `angle` degrees that splits piece `of` in two. */
 function makeCut({ of, x, y, angle, wobble = 1 }, index) {
   const a = (angle * Math.PI) / 180;
   const dir = [Math.cos(a), Math.sin(a)];
@@ -84,7 +84,7 @@ function insideSheet(px, py, seed) {
   return px > l && px < r && py > t && py < b;
 }
 
-/* ---------- uzaklık dönüşümü (Felzenszwalb) ---------- */
+/* ---------- distance transform (Felzenszwalb) ---------- */
 
 function edt1(f, n, d, v, z) {
   let k = 0;
@@ -130,7 +130,7 @@ function edt(mask, w, h) {
   return g;
 }
 
-/* ---------- tabaka ---------- */
+/* ---------- sheet ---------- */
 
 async function buildSheet({ name, source, crop, cuts, seed, sizes, tone }) {
   const file = path.join(SOURCE, source);
@@ -204,7 +204,7 @@ async function buildSheet({ name, source, crop, cuts, seed, sizes, tone }) {
     write(p, (i) => 0.5 + ((inn[i] - out[i]) / H / RANGE) * 0.5);
   }
 
-  // En yakın yırtık
+  // Nearest tear
   for (let y = 0; y < H; y++) {
     for (let x = 0; x < W; x++) {
       const i = y * W + x;
@@ -222,7 +222,7 @@ async function buildSheet({ name, source, crop, cuts, seed, sizes, tone }) {
     .png({ compressionLevel: 9 })
     .toFile(path.join(OUT, `${name}-tear.png`));
 
-  // Yırtık boyunca örnek noktalar: kıvılcımlar buradan çıkar
+  // Sample points along the tear: sparks start here
   const r3 = (n) => Math.round(n * 1e4) / 1e4;
   const seams = built
     .map((c) => {
@@ -255,12 +255,12 @@ async function buildSheet({ name, source, crop, cuts, seed, sizes, tone }) {
     seams,
   };
   await fs.writeFile(path.join(OUT, `${name}.json`), JSON.stringify(meta));
-  console.log(name, count, "parça,", seams.length, "yırtık,", seams.flat().length, "nokta");
+  console.log(name, count, "pieces,", seams.length, "tears,", seams.flat().length, "points");
 }
 
-/* ---------- heykel ---------- */
+/* ---------- statue ---------- */
 
-/** Stüdyo fotoğrafındaki heykeli koyu fondan ayırır; en büyük aydınlık bölge heykeldir. */
+/** Separates the statue from the dark studio background; the largest bright region is the statue. */
 async function cutStatue({ name, source, crop, height, threshold }) {
   const base = sharp(path.join(SOURCE, source)).extract(crop).resize({ height });
   const { data, info } = await base.clone().removeAlpha().raw().toBuffer({ resolveWithObject: true });
@@ -308,7 +308,7 @@ const wanted = (o) => only.length === 0 || only.includes(o.name);
 const SHEETS = [
   {
     name: "hera",
-    source: "tanrilar/hera.jpg",
+    source: "paintings/hera.jpg",
     crop: { left: 270, top: 130, width: 1160, height: 1450 },
     seed: 5,
     tone: { brightness: 1.3, saturation: 1.05 },
@@ -331,7 +331,7 @@ const SHEETS = [
   },
   {
     name: "eos",
-    source: "tanrilar/eos.jpg",
+    source: "paintings/eos.jpg",
     crop: { left: 40, top: 16, width: 1040, height: 1300 },
     seed: 83,
     sizes: godSizes,
@@ -344,7 +344,7 @@ const SHEETS = [
 
 const STATUE = {
   name: "eirene",
-  source: "tanrilar/eirene.jpg",
+  source: "paintings/eirene.jpg",
   crop: { left: 640, top: 340, width: 1400, height: 3200 },
   height: 1200,
   threshold: 118,

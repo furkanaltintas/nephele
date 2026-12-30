@@ -1,4 +1,4 @@
-/** Ses çözümlemesinin saf kısmı: tarayıcıya bağlı değildir, test edilebilir. */
+/** The pure part of the sound analysis: independent of the browser, testable. */
 
 export interface Bands {
   low: number;
@@ -23,7 +23,7 @@ function average(data: ArrayLike<number>, from: number, to: number) {
   return b > a ? sum / (b - a) / 255 : 0;
 }
 
-/** Frekans verisini (0..255) üç banda indirger. */
+/** Reduces frequency data (0..255) to three bands. */
 export function readBands(freq: ArrayLike<number>, sampleRate: number): Bands {
   const hz = sampleRate / 2 / freq.length;
   const low = average(freq, BAND_EDGES.low[0] / hz, BAND_EDGES.low[1] / hz);
@@ -33,8 +33,8 @@ export function readBands(freq: ArrayLike<number>, sampleRate: number): Bands {
 }
 
 /**
- * Kısık mikrofonla yüksek müziği aynı aralığa getirir.
- * Her bandın yakın geçmişteki tepe ve taban değerini izler.
+ * Brings a quiet microphone and loud music into the same range.
+ * Follows the recent peak and floor of each band.
  */
 export class BandLeveler {
   private peak = { low: 0.25, mid: 0.2, high: 0.12 };

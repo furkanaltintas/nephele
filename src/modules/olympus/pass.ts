@@ -11,12 +11,12 @@ import {
 } from "./shaders";
 import { buildDoor, buildWorld, FIRES, HINGE_Z, LEAF, STATUE } from "./world";
 
-export interface OlymposState {
-  /** Sahnenin göğü ne kadar kapladığı */
+export interface OlympusState {
+  /** How much of the sky the scene covers */
   presence: number;
   eye: Vec3;
   aim: Vec3;
-  /** Kapı kanatlarının açıklığı */
+  /** How far the door leaves are open */
   door: number;
 }
 
@@ -36,8 +36,8 @@ interface Kit {
   shadowMap: Shadow;
 }
 
-/** Olympos'u gerçek geometriyle kendi tamponuna çizer; baskı geçişi onu fırtınanın arkasından gösterir. */
-export class OlymposPass {
+/** Draws Olympus with real geometry into its own buffer; the print pass reveals it behind the storm. */
+export class OlympusPass {
   readonly kit: Warm<Kit>;
   private statue: WebGLTexture | null = null;
   private empty: WebGLVertexArrayObject | null;
@@ -64,7 +64,7 @@ export class OlymposPass {
       water: [WATER_VERT, WATER_FRAG],
       finish: [SKY_VERT, FINISH_FRAG],
     });
-    programs.next(); // Derleme başlar, taşlar bu sırada kurulur
+    programs.next(); // Compiling starts, the stones are built meanwhile
     const stones = uploadMesh(gl, yield* buildWorld());
     yield;
     const leaf = uploadMesh(gl, buildDoor());
@@ -75,7 +75,7 @@ export class OlymposPass {
     this.statue = textureFromImage(this.gl, await loadImage(src), { mipmap: true });
   }
 
-  render(time: number, s: OlymposState, bands: Bands, pointer: readonly [number, number]) {
+  render(time: number, s: OlympusState, bands: Bands, pointer: readonly [number, number]) {
     const { gl, frame } = this;
     const kit = this.kit.finish();
     frame.prepare();
@@ -90,7 +90,7 @@ export class OlymposPass {
     const view = this.look(eye, s.aim);
     const draw = (mirror: boolean, size: readonly [number, number]) => this.drawScene(kit, view, time, s.door, bands, mirror, size);
 
-    // Havuz ancak kapı aralanınca görünür
+    // The pool only shows once the door opens
     const wet = s.door > 0.02 || eye[2] > 0;
     if (wet) {
       gl.bindFramebuffer(gl.FRAMEBUFFER, frame.mirror.fbo);
@@ -132,7 +132,7 @@ export class OlymposPass {
 
   private look(eye: Vec3, aim: Vec3) {
     const aspect = this.frame.size[0] / this.frame.size[1];
-    // Dar ekranda kapı kesilmesin diye görüş açılır
+    // The view widens on narrow screens so the gate is not cut off
     return lookAt(eye, aim, FOCAL / Math.max(1, 0.8 / aspect), aspect);
   }
 
@@ -190,7 +190,7 @@ export class OlymposPass {
     bindTexture(gl, 1, kit.shadowMap.map, w.u.uShadow);
     this.drawStones(kit, w, door);
 
-    // Gökyüzü en uzakta: yalnızca boş kalan noktalar boyanır
+    // The sky is furthest away: only the points left empty are painted
     gl.bindVertexArray(this.empty);
     gl.useProgram(kit.sky.id);
     this.setRay(kit.sky, view, size);

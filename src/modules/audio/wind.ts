@@ -1,17 +1,17 @@
 /**
- * Sitenin kendi sesi. Kayıt dosyası yoktur; göklerin rüzgârı, tutuşma,
- * ateş ve yağmur Web Audio ile o anda üretilir.
+ * The site's own sound. There are no recordings; the wind of the skies, the ignition,
+ * the fire and the rain are made on the spot with Web Audio.
  */
 
 export interface WindMix {
-  sacak: number;
-  kume: number;
-  katman: number;
+  cirrus: number;
+  cumulus: number;
+  stratus: number;
   fire: number;
   rain: number;
 }
 
-const SCALE = [146.83, 155.56, 185.0, 196.0, 220.0, 233.08, 261.63, 293.66]; // re hicaz
+const SCALE = [146.83, 155.56, 185.0, 196.0, 220.0, 233.08, 261.63, 293.66]; // D hijaz
 
 function noiseBuffer(ctx: BaseAudioContext, seconds: number, brown: boolean) {
   const buffer = ctx.createBuffer(1, ctx.sampleRate * seconds, ctx.sampleRate);
@@ -40,39 +40,39 @@ export class Wind {
       g.connect(this.output);
       return g;
     };
-    this.gains = { sacak: gain(), kume: gain(), katman: gain(), fire: gain(), rain: gain() };
+    this.gains = { cirrus: gain(), cumulus: gain(), stratus: gain(), fire: gain(), rain: gain() };
 
     const white = noiseBuffer(ctx, 3, false);
     const brown = noiseBuffer(ctx, 4, true);
 
-    // Saçak: buz ıslığı
+    // Cirrus: a whistle of ice
     for (const [freq, q, lfo] of [
       [2350, 14, 0.11],
       [3520, 18, 0.17],
     ]) {
       const f = this.filter("bandpass", freq, q);
-      this.loop(white).connect(f).connect(this.lfoGain(lfo, 0.5, 0.5)).connect(this.gains.sacak);
+      this.loop(white).connect(f).connect(this.lfoGain(lfo, 0.5, 0.5)).connect(this.gains.cirrus);
       this.lfo(lfo * 0.7, freq * 0.18, f.frequency);
     }
-    // Küme: göğüs hizasında gök gürültüsü
+    // Cumulus: thunder at chest height
     const rumble = this.filter("lowpass", 150, 0.8);
-    this.loop(brown).connect(rumble).connect(this.lfoGain(0.23, 0.55, 0.45)).connect(this.gains.kume);
-    this.osc("sine", 55, 0.16).connect(this.lfoGain(0.31, 0.5, 0.5)).connect(this.gains.kume);
-    // Katman: bitmeyen mırıltı
+    this.loop(brown).connect(rumble).connect(this.lfoGain(0.23, 0.55, 0.45)).connect(this.gains.cumulus);
+    this.osc("sine", 55, 0.16).connect(this.lfoGain(0.31, 0.5, 0.5)).connect(this.gains.cumulus);
+    // Stratus: an endless hum
     const hum = this.filter("lowpass", 720, 0.6);
     this.osc("triangle", 146.83, 0.09).connect(hum);
     this.osc("triangle", 147.6, 0.09).connect(hum);
     this.osc("sawtooth", 220, 0.025).connect(hum);
     this.osc("triangle", 293.2, 0.035).connect(hum);
-    hum.connect(this.lfoGain(0.09, 0.7, 0.3)).connect(this.gains.katman);
-    // Ateş ve yağmur
+    hum.connect(this.lfoGain(0.09, 0.7, 0.3)).connect(this.gains.stratus);
+    // Fire and rain
     this.loop(brown).connect(this.filter("highpass", 380, 0.7)).connect(this.gains.fire);
     this.loop(white).connect(this.filter("bandpass", 5200, 0.5)).connect(this.gains.rain);
   }
 
   setMix(mix: WindMix) {
     const t = this.ctx.currentTime;
-    const scale: WindMix = { sacak: 0.34, kume: 0.85, katman: 0.75, fire: 0.75, rain: 0.05 };
+    const scale: WindMix = { cirrus: 0.34, cumulus: 0.85, stratus: 0.75, fire: 0.75, rain: 0.05 };
     for (const key of Object.keys(scale) as (keyof WindMix)[])
       this.gains[key].gain.setTargetAtTime(mix[key] * scale[key], t, 0.35);
     if (mix.fire > 0.05 && Math.random() < mix.fire * 0.22) this.crackle();
@@ -82,7 +82,7 @@ export class Wind {
     this.output.gain.setTargetAtTime(v, this.ctx.currentTime, 0.4);
   }
 
-  /** Yarıklar kapandıkça çalınan tel sesi. `step` 0..1 */
+  /** A plucked string as the gaps close. `step` 0..1 */
   pluck(step: number, amount = 0.16) {
     const { ctx } = this;
     const t = ctx.currentTime;

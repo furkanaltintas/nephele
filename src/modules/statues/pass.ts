@@ -3,8 +3,8 @@ import {
   compiled, FAR, IDENTITY, lightMatrix, lookAt, makeShadow, NEAR, SHADOW, unit, Warm, type SceneFrame, type Vec3, type View,
 } from "@/lib/scene";
 import type { Bands } from "@/modules/audio/bands";
-import type { StoneGrain } from "@/modules/olympos/grain";
-import { MeshBuilder, uploadMesh, type Mesh } from "@/modules/olympos/mesh";
+import type { StoneGrain } from "@/modules/olympus/grain";
+import { MeshBuilder, uploadMesh, type Mesh } from "@/modules/olympus/mesh";
 import { SKY_VERT } from "@/modules/sky/shaders";
 import { loadScan, type Scan } from "./scan";
 import { STATUES, type StatueId, type StatueScene } from "./scenes";
@@ -12,24 +12,24 @@ import { SEA_FRAG, SEA_VERT, SHADOW_FRAG, STAGE_FINISH_FRAG, STAGE_SKY_FRAG, STO
 
 export interface StatueState {
   id: StatueId;
-  /** Sahnenin göğü ne kadar kapladığı */
+  /** How much of the sky the scene covers */
   presence: number;
-  /** Sahnenin içindeki yer, 0..1 */
+  /** Place within the scene, 0..1 */
   t: number;
-  /** Yazının durduğu yan: -1 sol, 1 sağ, 0 alt */
+  /** Side the text is on: -1 left, 1 right, 0 bottom */
   text: -1 | 0 | 1;
 }
 
 const FOCAL = 1.12;
 const mix = (a: Vec3, b: Vec3, t: number): Vec3 => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t];
 
-/** Üç noktadan geçen yumuşak yol */
+/** A smooth path through three points */
 const path = ([a, b, c]: readonly [Vec3, Vec3, Vec3], t: number) => {
   const s = t * t * (3 - 2 * t);
   return mix(mix(a, b, Math.min(1, s * 2)), mix(b, c, Math.max(0, s * 2 - 1)), s);
 };
 
-/** Tanrı heykellerini kendi ışığı, havası ve kamerasıyla çizer. */
+/** Draws the statues of the gods, each with its own light, air and camera. */
 export class StatuePass {
   readonly kit;
   private scans = new Map<StatueId, Scan>();
@@ -59,7 +59,7 @@ export class StatuePass {
     return { ...programs, shadowMap: makeShadow(gl) };
   }
 
-  /** Heykelleri hikâyedeki sırayla indirir. */
+  /** Downloads the statues in story order. */
   async load(ids: readonly StatueId[]) {
     for (const id of ids) {
       const scan = await loadScan(this.gl, `/statues/${id}.bin`, this.abort.signal);
@@ -95,7 +95,7 @@ export class StatuePass {
     const aspect = frame.size[0] / frame.size[1];
     const wide = s.text !== 0;
     const base = path(scene.eye, s.t);
-    // Kamera hiç tam durmaz; imleç de onu hafifçe çeker
+    // The camera never quite stops; the pointer tugs at it too
     const eye: Vec3 = [base[0] + Math.sin(time * 0.17) * 0.16 + pointer[0] * 0.3, Math.max(0.25, base[1] + Math.sin(time * 0.13) * 0.06 + pointer[1] * 0.14), base[2]];
     const view = lookAt(eye, path(scene.aim, s.t), wide ? FOCAL : FOCAL * Math.min(0.68, aspect * 1.36), aspect, wide ? [-s.text * 0.36, 0] : [0, 0.42]);
 
@@ -124,7 +124,7 @@ export class StatuePass {
     const { gl } = this;
     const [c, s] = [Math.cos(scene.turn), Math.sin(scene.turn)];
     const [w, h, d] = scan.size.map((v) => v * scene.height);
-    // 0..1 kutusunu ortalar, döndürür ve boyuna getirir
+    // Centres the 0..1 box, rotates it and scales it to height
     const model = new Float32Array([
       c * w, 0, -s * w, 0,
       0, h, 0, 0,
@@ -199,7 +199,7 @@ export class StatuePass {
       bindTexture(gl, 1, kit.shadowMap.map, u.uShadow);
       this.drawStones(kit.stone, scene, id, scan);
     }
-    // Gökyüzü en uzakta: yalnızca boş kalan noktalar boyanır
+    // The sky is furthest away: only the points left empty are painted
     const { u, id: program } = kit.sky;
     gl.bindVertexArray(this.empty);
     gl.useProgram(program);
@@ -258,7 +258,7 @@ export class StatuePass {
     gl.useProgram(id);
     this.setRay(this.kit.ready!.finish, view, frame.size);
     const lamp = unit(scene.lamp);
-    // Sonsuzdaki ışığın ekrandaki yeri
+    // Where the light at infinity falls on screen
     const m = view.matrix;
     const at = [0, 1, 3].map((r) => m[r] * lamp[0] + m[4 + r] * lamp[1] + m[8 + r] * lamp[2]);
     gl.uniform3f(u.uLampAt, (at[0] / at[2]) * 0.5 + 0.5, (at[1] / at[2]) * 0.5 + 0.5, at[2] > 0.05 ? 1 : 0);

@@ -15,7 +15,7 @@ export interface StageElements {
   scenes: HTMLElement[];
 }
 
-/** Tek kare döngüsü: yolculuk + ses → zaman çizelgesi → gökyüzü, kâğıt, yazı, fitil. */
+/** The single frame loop: journey + sound → timeline → sky, paper, text, fuse. */
 export class Stage {
   private raf = 0;
   private last = 0;
@@ -35,14 +35,14 @@ export class Stage {
   private spoken = "";
   readonly journey: Journey;
   private flash = 0;
-  /** Bir sonraki şimşekten önceki en kısa ara ve kendiliğinden çakacağı an */
+  /** Shortest pause before the next lightning, and the moment it strikes by itself */
   private calm = 0;
   private bolt = 0;
   private abort = new AbortController();
   private observer: ResizeObserver;
   private reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
-  /** Resimler sonradan gelir; o zamana kadar da, hiç gelmezse de hikâye yazılarıyla yürür. */
+  /** Images arrive later; until then, or if they never do, the story runs on its text. */
   private sky: SkyRenderer | null = null;
   private paper: PaperRenderer | null = null;
   private voices: readonly (readonly number[])[] = [];
@@ -67,9 +67,9 @@ export class Stage {
     return this.w / this.h;
   }
 
-  /** Ekran kartı 3B çizemiyorsa false döner. */
+  /** Returns false if the graphics card cannot draw 3D. */
   async load(): Promise<boolean> {
-    // Bulutların derlenmesi uzun sürer; portre onu beklemez
+    // Compiling the clouds takes long; the portrait does not wait for them
     const drawn = await Promise.all([this.loadPaper(), this.loadSky()]);
     return this.abort.signal.aborted || drawn.every(Boolean);
   }
@@ -85,8 +85,8 @@ export class Stage {
     this.resize();
     await paper.load("hera", innerWidth < 720 ? "hera-sm.webp" : "hera.webp");
     this.el.root.classList.add("is-torn");
-    // Tanrılar arkadan gelir; ilk ekranı bekletmez
-    void Promise.all(KINGDOMS.filter((k) => k.form === "kagit").map((k) => paper.load(k.id))).catch(console.error);
+    // The gods follow later and do not hold up the first screen
+    void Promise.all(KINGDOMS.filter((k) => k.form === "paper").map((k) => paper.load(k.id))).catch(console.error);
     return true;
   }
 
@@ -100,7 +100,7 @@ export class Stage {
     this.resize();
     this.el.root.classList.add("is-drawn");
     void sky.load("/art/hera-sm.webp").catch(console.error);
-    const statues = KINGDOMS.filter((k) => k.form === "heykel").map((k) => k.id as StatueId);
+    const statues = KINGDOMS.filter((k) => k.form === "statue").map((k) => k.id as StatueId);
     void sky.loadStatues(statues).catch((e) => this.abort.signal.aborted || console.error(e));
     void sky.loadEirene("/art/eirene.webp").catch(console.error);
     const warm = () => {
@@ -144,7 +144,7 @@ export class Stage {
   private tick = (now: number) => {
     if (!this.started) return;
     this.raf = requestAnimationFrame(this.tick);
-    // rAF damgası start() anından eski olabilir; zaman geri akmamalı
+    // The rAF timestamp can be older than start(); time must not run backwards
     const elapsed = Math.max(0, (now - this.last) / 1000);
     const dt = Math.min(0.05, elapsed);
     this.last = now;
@@ -156,7 +156,7 @@ export class Stage {
     this.journey.settle(Math.min(elapsed, 0.12), !motion);
     const { goal } = this.journey;
     if (motion) {
-      // Kamera ağır: yakın hedefe acele etmeden gider, uzak hedefe hızlanır
+      // The camera is heavy: it takes its time to a near target and speeds up to a far one
       const step = (goal - this.beat) * (1 - Math.exp(-Math.min(elapsed, 0.12) * 5));
       const most = Math.max(1.15, Math.abs(goal - this.beat) * 2.4) * Math.min(elapsed, 0.12);
       this.beat += Math.max(-most, Math.min(most, step));
@@ -174,14 +174,14 @@ export class Stage {
 
     const { hera } = frame;
     const grow = 1 + 0.12 * frame.sky.portrait;
-    // Buluttaki yüz kâğıttakiyle aynı yerde belirir
+    // The face in the cloud appears exactly where it was on the paper
     this.flash = Math.max(0, this.flash - dt * 3.5);
     if (motion) this.strike(frame, bands);
     this.sky?.render(
       this.clock,
       {
         ...frame.sky,
-        olympos: frame.olympos,
+        olympus: frame.olympus,
         statue: frame.statue,
         flash: this.flash,
         portraitRect: [hera.x / 2, hera.y / 2, 0.2 * hera.scale * grow, 0.25 * hera.scale * grow],
@@ -198,7 +198,7 @@ export class Stage {
     this.drawFuse(wave, bands, frame.night);
   };
 
-  /** Yüksek ses şimşek çaktırır; Zeus'un göğünde sessizken de arada çakar. */
+  /** A loud sound sets off lightning; in the sky of Zeus it also strikes now and then in silence. */
   private strike(frame: Frame, bands: Bands) {
     if (this.flash > 0 || this.clock < this.calm) return;
     const zeus = frame.statue?.id === "zeus" && frame.statue.presence > 0.9;
@@ -222,7 +222,7 @@ export class Stage {
       node.style.setProperty("--leave", s.leave.toFixed(3));
       node.style.setProperty("--t", s.t.toFixed(3));
       node.classList.toggle("is-live", s.visible);
-      // Görünmeyen sahnenin düğmelerine klavyeyle de girilmez
+      // The buttons of a hidden scene cannot be reached with the keyboard either
       node.inert = !s.visible;
     });
     const now = sceneAt(this.beat);
@@ -236,7 +236,7 @@ export class Stage {
     this.el.root.classList.toggle("is-night", night);
   }
 
-  /** Fitilin yanmış kısmı o anki sesle titreşir, ucu kor gibi parlar. */
+  /** The burnt part of the fuse trembles with the current sound, its tip glows like an ember. */
   private drawFuse(wave: Uint8Array | null, bands: Bands, night: boolean) {
     const c = this.el.fuse;
     const g = c.getContext("2d");
@@ -279,8 +279,8 @@ export class Stage {
   }
 
   /**
-   * Kareler uzun sürüyorsa çözünürlüğü düşürür. Düşürmek işe yaramadıysa sınırı
-   * GPU değil tarayıcı koyuyordur; eski çözünürlüğe döner ve bir daha denemez.
+   * Lowers the resolution when frames take too long. If that did not help, the limit comes
+   * from the browser and not the GPU; it goes back to the old resolution and never tries again.
    */
   private watchSpeed(elapsed: number) {
     const { sky } = this;

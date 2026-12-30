@@ -8,7 +8,7 @@ vec3 film(vec3 c){
   c = (c * (2.51 * c + 0.03)) / (c * (2.43 * c + 0.59) + 0.14);
   return pow(clamp(c, 0.0, 1.0), vec3(1.0 / 2.2));
 }
-// film() işleminin tam tersi
+// The exact inverse of film()
 vec3 unfilm(vec3 c){
   c = min(pow(c, vec3(2.2)), 0.985);
   vec3 a = 2.51 - 2.43 * c, b = 0.03 - 0.59 * c;
@@ -16,7 +16,7 @@ vec3 unfilm(vec3 c){
 }
 `;
 
-/** Tarama 0..1 kutusunda, sahne taşları metre ölçüsünde gelir */
+/** The scan comes in a 0..1 box, the stones of the scene in metres */
 export const STONE_VERT = /* glsl */ `${HEAD}
 layout(location = 0) in vec3 aPos;
 layout(location = 1) in vec3 aNor;
@@ -71,7 +71,7 @@ void main(){
   vec3 near = vWorld * 1.7;
   vec4 fine = texture(uGrain, near.zy) * w.x + texture(uGrain, near.xz) * w.y + texture(uGrain, near.xy) * w.z;
 
-  // Kuytular kirlenmiş, çıkıntılar ellerle parlamış mermer
+  // Marble with dirt in the hollows and a polish on the parts that hands touch
   float ao = uScan > 0.5 ? vMat.y : 0.8;
   vec3 base = mix(vec3(0.66, 0.58, 0.48), vec3(0.90, 0.85, 0.77), smoothstep(0.32, 0.64, broad.r));
   base = mix(base, base * vec3(0.72, 0.66, 0.60), smoothstep(0.50, 0.40, broad.a) * 0.5);
@@ -90,7 +90,7 @@ void main(){
 
   float k = dot(n, uKey);
   float lit = shade(vSun);
-  // Işık mermerin içine biraz sızar: gölge sınırı sıcak ve yumuşak
+  // Light seeps a little into marble: the edge of the shadow is warm and soft
   vec3 soak = vec3(smoothstep(-0.30, 1.0, k), smoothstep(-0.14, 1.0, k), smoothstep(-0.06, 1.0, k));
   vec3 light = uKeyColor * mix(soak * 0.16 * ao, soak, lit);
   light += mix(uFillDown, uFillUp, n.y * 0.5 + 0.5) * ao * ao * 1.5;
@@ -115,7 +115,7 @@ export const SHADOW_FRAG = `${HEAD}void main(){}`;
 const SCREEN_RAY = /* glsl */ `
 uniform vec2 uRes;
 uniform vec3 uEye;
-uniform mat3 uAxes;     // sağ, yukarı, ileri
+uniform mat3 uAxes;     // right, up, forward
 uniform float uFocal;
 uniform vec2 uShift;
 vec3 ray(vec2 uv){
@@ -127,9 +127,9 @@ vec3 ray(vec2 uv){
 export const STAGE_SKY_FRAG = /* glsl */ `${HEAD}
 out vec4 outColor;
 uniform float uTime, uMirror, uDisc, uFlash, uWater, uStorm;
-uniform vec3 uStrike;   // kameradan şimşeğin indiği ele
+uniform vec3 uStrike;   // from the camera to the hand the lightning strikes
 uniform vec3 uTop, uMiddle, uLow, uLamp, uGlow, uCloudLit, uCloudDark, uBands;
-uniform vec4 uClouds;   // saçak, küme, tül, yumak
+uniform vec4 uClouds;   // cirrus, cumulus, cirrostratus, cirrocumulus
 ${SCREEN_RAY}
 ${NOISE_GLSL}
 float billow(vec2 p){
@@ -148,7 +148,7 @@ void main(){
   float ang = acos(min(m, 1.0));
   c += uGlow * (pow(m, 5.0) * 0.22 + pow(m, 40.0) * 0.40);
 
-  // Yıldızlar ve ay
+  // Stars and the moon
   if (uDisc > 0.75) {
     vec2 g = vec2(az, e) * 46.0, id = floor(g);
     float s = hash(id);
@@ -166,7 +166,7 @@ void main(){
   vec2 q = rd.xz / max(0.06, e + 0.10);
   float up = smoothstep(0.02, 0.20, e);
   if (uClouds.x > 0.0) {
-    // Saçak: rüzgârın taradığı ince teller
+    // Cirrus: fine strands combed by the wind
     vec2 s = mat2(0.86, -0.5, 0.5, 0.86) * q + vec2(uTime * 0.012, 0.0);
     s.y += 0.5 * fbm(s * 0.55);
     float t = fbm(vec2(s.x * 0.45, s.y * 3.6));
@@ -175,7 +175,7 @@ void main(){
     c = mix(c, mix(uCloudDark, uCloudLit, 0.35 + 0.65 * pow(m, 2.0)), a * (0.75 + 0.25 * uBands.z));
   }
   if (uClouds.w > 0.0) {
-    // Yumak: güneşin alttan boyadığı küçük kabarcıklar
+    // Cirrocumulus: small puffs painted from below by the sun
     vec2 s = q * vec2(1.3, 1.9) + vec2(uTime * 0.01, 0.0);
     s += 0.35 * vec2(vnoise(s * 0.8), vnoise(s * 0.8 + 5.0));
     float a = billow(s * 0.9), b = billow(s * 0.9 + vec2(0.0, 0.16));
@@ -184,7 +184,7 @@ void main(){
     c = mix(c, mix(uCloudDark, uCloudLit * (1.0 + 0.6 * pow(m, 3.0)), clamp(0.5 + (a - b) * 2.6, 0.0, 1.0)), cov * 0.9);
   }
   if (uClouds.y > 0.0) {
-    // Küme: üst üste binen fırtına kuleleri
+    // Cumulus: storm towers piled on each other
     float turn = uTime * 0.010;
     for (int i = 0; i < 3; i++) {
       float k = float(i);
@@ -199,7 +199,7 @@ void main(){
     }
   }
   if (uClouds.z > 0.0) {
-    // Tül: ayın çevresinde hale
+    // Cirrostratus: a halo around the moon
     float f = fbm(vec2(az * 2.2 + uTime * 0.01, e * 5.0 + az));
     float threads = fbm(vec2(az * 3.0 + e * 4.0, e * 17.0 - uTime * 0.02));
     float a = smoothstep(0.30, 0.68, f * 0.6 + threads * 0.4);
@@ -207,7 +207,7 @@ void main(){
     c += uGlow * (smoothstep(0.016, 0.0, abs(ang - 0.36)) * 0.20 + smoothstep(0.16, 0.0, max(0.0, ang - 0.36)) * step(0.36, ang) * 0.07) * (0.55 + 0.7 * threads + uBands.y + uBands.z);
   }
   if (uStorm > 0.0 && uFlash > 0.02) {
-    // Şimşek Zeus'un kaldırdığı ele iner: kırık bir çizgi ve ışıması
+    // The lightning strikes the raised hand of Zeus: a broken line and its glow
     float seed = floor(uTime * 0.7);
     vec3 hand = normalize(uStrike);
     #define BOLT(v) (0.26 * fbm(vec2((v) * 7.0, seed)) + 0.07 * vnoise(vec2((v) * 34.0, seed + 9.0)))
@@ -218,7 +218,7 @@ void main(){
   }
 
   if (e < 0.03 && uWater < 0.01) {
-    // Bulut denizi
+    // Sea of clouds
     vec2 g = rd.xz / max(0.03, 0.07 - e) * 0.42 + vec2(uTime * 0.02, uTime * 0.008);
     float a = fbm(g), b = fbm(g + 0.24 * normalize(uLamp.xz + 1e-4));
     vec3 s = mix(uCloudDark, uCloudLit, clamp(0.34 + (a - b) * 3.2 + (a - 0.45) * 0.8, 0.0, 1.0));
@@ -257,7 +257,7 @@ void main(){
   float e = 0.06 + far * 0.006;
   float h = swell(p);
   vec2 slope = vec2(swell(p + vec2(e, 0.0)) - h, swell(p + vec2(0.0, e)) - h) / e;
-  // Ses heykelin ayağından halka halka yayılır
+  // Sound spreads in rings from the foot of the statue
   float r = length(p / max(uFoot, 0.2));
   slope += normalize(p + 1e-4) * cos(r * 7.0 - uTime * 5.0) * uBands.x * 0.10 * exp(-r * 0.5);
   float amp = (0.10 + 0.42 * uWater + 0.5 * uBands.y) * mix(1.0, 0.25, smoothstep(10.0, 60.0, far));
@@ -270,7 +270,7 @@ void main(){
   vec3 col = mix(deep, mir, clamp(fres + 0.10, 0.0, 1.0));
   vec3 H = normalize(uLamp + V);
   col += uGlow * pow(max(dot(n, H), 0.0), 260.0) * 5.0;
-  // Kıyıdaki köpük
+  // Foam at the shore
   float lace = texture(uGrain, p * 0.75 + slope * 0.03 + vec2(0.0, uTime * 0.01)).a * 0.5 + texture(uGrain, p * 1.9 - uTime * 0.01).r * 0.7;
   float ring = smoothstep(1.75, 0.95, r + (h - 0.5) * 2.2 - uBands.x * 0.35);
   float foam = smoothstep(0.62, 0.92, lace * 0.72 + ring * 0.48) * ring * uWater;
@@ -280,13 +280,13 @@ void main(){
   outColor = vec4(film(col), 1.0);
 }`;
 
-/** Işık huzmeleri, yerde sürünen sis, ışıma ve yazıya yer açan karartma */
+/** Light shafts, creeping mist, glow and the darkening that makes room for text */
 export const STAGE_FINISH_FRAG = /* glsl */ `${HEAD}
 out vec4 outColor;
 uniform sampler2D uColor, uDepth, uGrain;
 uniform float uNear, uFar, uTime, uRays, uFlash, uTextSide, uFloor;
 uniform vec3 uLamp, uGlow, uMist, uBands;
-uniform vec3 uLampAt;    // ekrandaki yeri, z: görünür mü
+uniform vec3 uLampAt;    // its place on screen, z: is it visible
 uniform vec2 uFog;
 ${SCREEN_RAY}
 void main(){
@@ -298,7 +298,7 @@ void main(){
   float dist = raw > 0.99999 ? 60.0 : z / max(0.05, dot(rd, uAxes[2]));
   float jitter = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715))));
 
-  // Alçak sis: ışın boyunca birkaç örnek
+  // Low mist: a few samples along the ray
   float reach = min(dist, 26.0), fog = 0.0, crest = 0.0, fogSum = 0.0;
   for (int i = 0; i < 7; i++) {
     float t = reach * (float(i) + jitter) / 7.0;
@@ -310,14 +310,14 @@ void main(){
       fog += d * smoothstep(0.30, 0.68, n + uBands.x * 0.10) * smoothstep(0.3, 3.0, t);
     }
   }
-  // Sisin sırtları ışık alır, çukurları karanlık kalır
+  // The crests of the mist catch light, its hollows stay dark
   float tone = crest > 0.0 ? smoothstep(0.34, 0.66, crest / max(1e-3, fogSum)) : 0.5;
   fog = 1.0 - exp(-fog * reach / 7.0 * uFog.y * 1.5);
   if (uFloor < 0.5 && rd.y < -0.001) {
-    // Bulut denizinin yüzeyi: altına inen her şey yumuşakça kaybolur
+    // Surface of the cloud sea: whatever goes below it fades softly
     vec2 at = uEye.xz + rd.xz * (uEye.y / -rd.y);
     float wave = texture(uGrain, at * 0.11 + uTime * 0.004).r * 0.7 + texture(uGrain, at * 0.31 - uTime * 0.006).r * 0.3;
-    // Alçakta bakan ışında bile derinlik düşey ölçülür
+    // Depth is measured vertically, even for rays at a grazing angle
     float below = (wave - 0.10) * 0.8 - (uEye.y + rd.y * dist);
     fog = max(fog, 1.0 - exp(-max(0.0, below) * 6.0));
     tone = mix(tone, smoothstep(0.36, 0.62, wave), 0.7);
@@ -325,7 +325,7 @@ void main(){
   float toward = pow(max(dot(rd, uLamp), 0.0), 4.0);
   col = mix(col, uMist * (0.35 + 1.1 * tone + 0.9 * toward) + uGlow * toward * 0.12 + vec3(0.07, 0.09, 0.14) * uFlash * (0.4 + tone), fog * 0.92);
 
-  // Işık kaynağından yayılan huzmeler; heykel onları keser
+  // Shafts from the light source; the statue cuts them
   if (uLampAt.z > 0.5) {
     vec2 step1 = (uLampAt.xy - uv) / 26.0 * 0.92;
     vec2 at = uv + step1 * jitter;
@@ -339,7 +339,7 @@ void main(){
     col += uGlow * uRays * (sum / all) * exp(-d * 1.9) * (0.32 + 0.35 * uBands.y);
   }
 
-  // Parlak yerlerin taşması
+  // Bloom of the bright areas
   vec3 bloom = vec3(0.0);
   for (int i = 0; i < 12; i++) {
     float a = jitter * 6.283 + float(i) * 2.39996, r = 0.030 * sqrt((float(i) + 0.5) / 12.0);
@@ -348,12 +348,12 @@ void main(){
   }
   col += min(bloom / 12.0, 1.2) * 0.22;
 
-  // Yazının durduğu yan koyulaşır
+  // The side with the text gets darker
   float dark = uTextSide == 0.0 ? smoothstep(0.52, 0.30, uv.y) * 1.28 : smoothstep(0.62, 0.0, uTextSide < 0.0 ? uv.x : 1.0 - uv.x);
-  if (uTextSide == 0.0) col = mix(col, col / (1.0 + col * 7.0), min(dark, 1.0)); // Sudaki parıltı yazıyı yutmasın
+  if (uTextSide == 0.0) col = mix(col, col / (1.0 + col * 7.0), min(dark, 1.0)); // Keep the glitter on the water from swallowing the text
   col *= 1.0 - 0.66 * min(dark, 1.15);
   col = film(col);
-  // Film eğrisi: gölgeler derin, parlaklar sıcak
+  // Film curve: deep shadows, warm highlights
   col = mix(col, col * col * (3.0 - 2.0 * col), 0.55);
   outColor = vec4(col, 1.0);
 }`;

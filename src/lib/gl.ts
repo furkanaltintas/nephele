@@ -1,4 +1,4 @@
-/** WebGL2 için ince bir yardımcı katman. Motorlar bunun üstüne kurulur. */
+/** A thin helper layer over WebGL2. The engines are built on it. */
 
 export type GL = WebGL2RenderingContext;
 
@@ -21,20 +21,20 @@ export interface Program {
 }
 
 export interface PendingProgram {
-  /** Sürücü derlemeyi bitirdi mi; sorması bekletmez */
+  /** Has the driver finished compiling; asking does not block */
   ready(): boolean;
-  /** Bitmesini bekler ve programı verir */
+  /** Waits for it to finish and returns the program */
   finish(): Program;
 }
 
-/** Derlemeyi başlatır ama sonucunu beklemez: sürücü işi arka planda yapabilir. */
+/** Starts compiling without waiting for the result: the driver can work in the background. */
 export function startProgram(gl: GL, vert: string, frag: string, attribs: string[] = []): PendingProgram {
   const parallel = gl.getExtension("KHR_parallel_shader_compile");
   const id = gl.createProgram();
-  if (!id) throw new Error("Program oluşturulamadı");
+  if (!id) throw new Error("Could not create the program");
   const shaders = ([[gl.VERTEX_SHADER, vert], [gl.FRAGMENT_SHADER, frag]] as const).map(([type, source]) => {
     const shader = gl.createShader(type);
-    if (!shader) throw new Error("Shader oluşturulamadı");
+    if (!shader) throw new Error("Could not create the shader");
     gl.shaderSource(shader, source);
     gl.compileShader(shader);
     gl.attachShader(id, shader);
@@ -47,7 +47,7 @@ export function startProgram(gl: GL, vert: string, frag: string, attribs: string
     finish() {
       if (!gl.getProgramParameter(id, gl.LINK_STATUS) && !gl.isContextLost()) {
         const log = shaders.map((s) => gl.getShaderInfoLog(s)).filter(Boolean).join("\n");
-        throw new Error(log || gl.getProgramInfoLog(id) || "Program bağlanamadı");
+        throw new Error(log || gl.getProgramInfoLog(id) || "Could not link the program");
       }
       shaders.forEach((s) => gl.deleteShader(s));
       const u: Uniforms = {};
@@ -61,7 +61,7 @@ export function startProgram(gl: GL, vert: string, frag: string, attribs: string
   };
 }
 
-/** Programları kareleri durdurmadan derler. */
+/** Compiles programs without stopping the frames. */
 export async function compilePrograms<K extends string>(gl: GL, sources: Record<K, readonly [vert: string, frag: string]>) {
   const pending = (Object.entries(sources) as [K, readonly [string, string]][]).map(([name, [vert, frag]]) => [name, startProgram(gl, vert, frag)] as const);
   while (!pending.every(([, p]) => p.ready())) await new Promise((r) => setTimeout(r, 16));

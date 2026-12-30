@@ -3,13 +3,13 @@ import type { TearMap } from "./sheet";
 
 export type Mat4 = Float32Array;
 
-/** Bir tabakanın sahnedeki durumu. Dünya ölçüsü: ekran yüksekliği = 2 birim. */
+/** State of a sheet in the scene. World scale: screen height = 2 units. */
 export interface SheetPose {
   x: number;
   y: number;
-  /** Tabaka yüksekliği, dünya birimi */
+  /** Sheet height in world units */
   scale: number;
-  /** 0 = parçalar birleşik */
+  /** 0 = pieces joined */
   spread: number;
   tilt: number;
   fade: number;
@@ -19,7 +19,7 @@ export interface PoseContext {
   time: number;
   bands: Bands;
   pointer: readonly [number, number];
-  /** 0 ise kendiliğinden hareket yok (azaltılmış hareket) */
+  /** 0 means nothing moves by itself (reduced motion) */
   motion: number;
 }
 
@@ -64,7 +64,7 @@ export interface PieceState {
   curlDir: [number, number];
 }
 
-/** Parçanın evinden ne kadar ve nasıl uzaklaştığını hesaplar. spread = 0 iken tam yerindedir. */
+/** Works out how far and in what way a piece has left its place. At spread = 0 it is exactly home. */
 export function posePiece(map: TearMap, i: number, pose: SheetPose, ctx: PoseContext, out: PieceState): PieceState {
   const { center } = map.pieces[i];
   const s = pose.spread;
@@ -84,7 +84,7 @@ export function posePiece(map: TearMap, i: number, pose: SheetPose, ctx: PoseCon
   x += Math.sin(t * 0.5 + i * 2.1) * 0.011 * drift + (hx / len) * shake;
   y += Math.cos(t * 0.43 + i * 1.7) * 0.015 * drift + (hy / len) * shake;
 
-  // İmleç yakındaki parçayı hafifçe iter
+  // The pointer gently pushes the nearest piece
   const dx = x - ctx.pointer[0];
   const dy = y - ctx.pointer[1];
   const push = Math.exp(-(dx * dx + dy * dy) * 6) * 0.05 * near;

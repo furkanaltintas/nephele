@@ -1,7 +1,7 @@
-/** Küçük bir geometri kurucusu: pahlı taş bloklar ve parametrik yüzeyler. */
+/** A small geometry builder: bevelled stone blocks and parametric surfaces. */
 export type V3 = [number, number, number];
 
-/** Köşe başına: konum 3, normal 3, malzeme, ton */
+/** Per vertex: position 3, normal 3, material, tone */
 export const STRIDE = 8;
 
 export enum Mat {
@@ -26,7 +26,7 @@ export class MeshBuilder {
   mat: Mat = Mat.Marble;
   tone = 0.5;
 
-  /** Sonraki parçaları taşır ve döndürür (önce z, sonra x, sonra y ekseni). */
+  /** Moves and rotates the parts that follow (z axis first, then x, then y). */
   at(pos: V3, turn: { x?: number; y?: number; z?: number } = {}) {
     const [cx, sx, cy, sy, cz, sz] = [turn.x ?? 0, turn.y ?? 0, turn.z ?? 0].flatMap((a) => [Math.cos(a), Math.sin(a)]);
     this.pos = pos;
@@ -58,7 +58,7 @@ export class MeshBuilder {
     return this.v.length / STRIDE - 1;
   }
 
-  /** Kenarları pahlı kutu. c merkez, h yarı boy, b pah */
+  /** Box with bevelled edges. c centre, h half size, b bevel */
   box(c: V3, h: V3, b = 0.018) {
     b = Math.min(b, h[0] * 0.45, h[1] * 0.45, h[2] * 0.45);
     const id: number[][] = [];
@@ -84,7 +84,7 @@ export class MeshBuilder {
     return this;
   }
 
-  /** f(u, v) yüzeyi; normaller sonlu farkla bulunur. */
+  /** Surface f(u, v); normals come from finite differences. */
   surface(nu: number, nv: number, f: (u: number, v: number) => V3) {
     const start = this.v.length / STRIDE;
     const e = 1e-3;
@@ -108,7 +108,7 @@ export class MeshBuilder {
     return this;
   }
 
-  /** y ekseni çevresinde döndürülen profil: [yarıçap, yükseklik] */
+  /** A profile turned around the y axis: [radius, height] */
   lathe(profile: readonly (readonly [number, number])[], sides = 28) {
     for (let k = 0; k < profile.length - 1; k++) {
       const [a, b] = [profile[k], profile[k + 1]];
@@ -129,7 +129,7 @@ export class MeshBuilder {
   }
 
   tube(sides: number, n: number, path: (t: number) => V3, radius: (t: number) => number) {
-    // Yol xy düzlemindedir; kesit z eksenini kullanır
+    // The path lies in the xy plane; the section uses the z axis
     return this.surface(n, sides, (t, w) => {
       const p = path(t);
       const q = path(t + 1e-3);

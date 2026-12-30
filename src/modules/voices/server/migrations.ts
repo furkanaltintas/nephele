@@ -1,12 +1,12 @@
 const SIZE = 48;
 
-/** Kurulumla gelen örnek sesler. Arayüzde "örnek" olarak işaretlenir. */
+/** Sample voices that ship with the install, marked with `sample`. */
 const SHAPES = {
   athena: (t: number, n: number) => 0.25 + 0.75 * n * (0.4 + 0.6 * Math.sin(Math.PI * t)),
   eos: (t: number, n: number) => 0.55 + 0.3 * Math.sin(t * 9) * Math.sin(Math.PI * t) + 0.12 * n,
   zeus: (t: number) => 0.15 + 0.85 * Math.pow(Math.abs(Math.sin(t * Math.PI * 3)), 0.7),
   artemis: (t: number, n: number) => (0.3 + 0.45 * n) * Math.pow(Math.sin(Math.PI * t), 0.5),
-  afrodit: (t: number, n: number) => Math.exp(-((t * 5) % 1) * 4) * (0.8 + 0.2 * n),
+  aphrodite: (t: number, n: number) => Math.exp(-((t * 5) % 1) * 4) * (0.8 + 0.2 * n),
 };
 
 function envelope(id: keyof typeof SHAPES, seed: number) {
@@ -18,12 +18,12 @@ function envelope(id: keyof typeof SHAPES, seed: number) {
 
 const SAMPLES = (
   [
-    ["Vapur düdüğü", "zeus"],
-    ["Uzak ezgi", "eos"],
-    ["Çaydanlık", "athena"],
-    ["Rüzgâr çanı", "artemis"],
-    ["Alkış", "afrodit"],
-    ["Üst komşu", "zeus"],
+    ["Ferry horn", "zeus"],
+    ["Distant tune", "eos"],
+    ["Kettle", "athena"],
+    ["Wind chime", "artemis"],
+    ["Applause", "aphrodite"],
+    ["Upstairs neighbour", "zeus"],
   ] as const
 )
   .map(([name, id], i) => `('${name}', '${id}', '${JSON.stringify(envelope(id, i + 1))}', 1, '2026-12-${20 + i}T09:${10 + i * 7}:00.000Z')`)

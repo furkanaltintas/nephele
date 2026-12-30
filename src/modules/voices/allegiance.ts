@@ -1,8 +1,8 @@
 import { KINGDOMS, type KingdomId } from "@/modules/kingdoms";
 
 /**
- * İnsan sesinde kalın bant her zaman daha güçlüdür. Ham değerleri konuşmanın
- * olağan dağılımına bölünce hangi yöne kaydığı ortaya çıkar.
+ * In a human voice the low band is always the strongest. Dividing the raw values by the
+ * usual balance of speech shows which way a voice leans.
  */
 const USUAL = [0.5, 0.36, 0.14] as const;
 
@@ -12,7 +12,7 @@ export interface BandSum {
   high: number;
 }
 
-/** Sesin dağılımına kulağı en yakın olan tanrı */
+/** The god whose ear is closest to the balance of the voice */
 export function allegiance({ low, mid, high }: BandSum): KingdomId {
   const lifted = [low, mid, high].map((v, i) => v / USUAL[i]);
   const total = lifted[0] + lifted[1] + lifted[2];

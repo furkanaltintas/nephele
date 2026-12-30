@@ -1,50 +1,50 @@
 import type { Vec3 } from "@/lib/scene";
-import { MeshBuilder, rand } from "@/modules/olympos/mesh";
-import { corinthian, cypress, shaft } from "@/modules/olympos/world";
+import { MeshBuilder, rand } from "@/modules/olympus/mesh";
+import { corinthian, cypress, shaft } from "@/modules/olympus/world";
 
-/** Heykel (0, 0, 0) noktasında durur, kamera ona -z yönünden bakar. Ölçüler metre. */
+/** The statue stands at (0, 0, 0) and the camera looks at it from -z. Units are metres. */
 export interface StatueScene {
   height: number;
-  /** Kendi ekseninde dönüş, radyan */
+  /** Rotation around its own axis, radians */
   turn: number;
-  /** Tabanın su ya da bulut yüzeyine göre yüksekliği */
+  /** Height of the base above the water or cloud surface */
   lift: number;
-  /** Ana ışık: geldiği yön ve renk */
+  /** Key light: direction it comes from and colour */
   key: Vec3;
   keyColor: Vec3;
-  /** Arkadan kenarları çizen ışık */
+  /** Light from behind that draws the edges */
   rim: Vec3;
   rimColor: Vec3;
   fillUp: Vec3;
   fillDown: Vec3;
   sky: readonly [top: Vec3, middle: Vec3, low: Vec3];
-  /** Gökteki ışık kaynağı: yön, renk, disk (0 yok, 1 ay) */
+  /** Light source in the sky: direction, colour, disc (0 none, 1 moon) */
   lamp: Vec3;
   glow: Vec3;
   disc: number;
-  /** saçak, küme, tül, yumak */
+  /** cirrus, cumulus, cirrostratus, cirrocumulus */
   clouds: readonly [number, number, number, number];
   cloudLit: Vec3;
   cloudDark: Vec3;
-  /** Su yüzeyinin dalgası; 0 ise heykel bulut denizinde durur */
+  /** Waves on the water; at 0 the statue stands in a sea of clouds */
   water: number;
   mist: Vec3;
-  /** Sisin yüksekliği ve yoğunluğu */
+  /** Height and density of the mist */
   fog: readonly [height: number, density: number];
   rays: number;
   storm: number;
-  /** Şimşeğin indiği yer */
+  /** Where the lightning strikes */
   strike?: Vec3;
-  /** Kameranın yolu: sahnenin başı, ortası, sonu */
+  /** Path of the camera: start, middle and end of the scene */
   eye: readonly [Vec3, Vec3, Vec3];
   aim: readonly [Vec3, Vec3, Vec3];
   props?: (b: MeshBuilder) => void;
 }
 
-export type StatueId = "athena" | "zeus" | "artemis" | "afrodit";
+export type StatueId = "athena" | "zeus" | "artemis" | "aphrodite";
 
 export const STATUES: Record<StatueId, StatueScene> = {
-  // Şafakta, sislere karışan bir tapınak koridoru
+  // A temple corridor fading into the mist at dawn
   athena: {
     height: 4.4,
     turn: 0,
@@ -71,7 +71,7 @@ export const STATUES: Record<StatueId, StatueScene> = {
     aim: [[0, 3.95, 0], [0, 2.4, 0], [0, 2.5, 0]],
     props(b) {
       for (const side of [-1, 1])
-        // Soldaki ilk sütun yazının önüne düşer
+        // The first column on the left would stand in front of the text
         for (let i = side < 0 ? 1 : 0; i < 6; i++) {
           const z = 1.5 + i * 3.6;
           const broken = rand(i * 3 + side) > 0.72 && i > 0;
@@ -82,7 +82,7 @@ export const STATUES: Record<StatueId, StatueScene> = {
         }
     },
   },
-  // Kasırganın ortası; kalın sesler şimşek olur
+  // The middle of the storm; low sounds become lightning
   zeus: {
     height: 6.2,
     turn: 0,
@@ -109,7 +109,7 @@ export const STATUES: Record<StatueId, StatueScene> = {
     eye: [[2.4, 2.0, -2.4], [1.3, 0.7, -5.0], [-0.8, 0.6, -6.4]],
     aim: [[0.4, 2.1, 0], [0, 1.5, 0], [0, 1.7, 0]],
   },
-  // Ay ışığında durgun bir göl
+  // A still lake in the moonlight
   artemis: {
     height: 4.3,
     turn: 4.0,
@@ -141,8 +141,8 @@ export const STATUES: Record<StatueId, StatueScene> = {
       }
     },
   },
-  // Köpükten doğduğu denizde sabah
-  afrodit: {
+  // Morning on the sea whose foam she was born from
+  aphrodite: {
     height: 4.1,
     turn: 0,
     lift: -0.12,

@@ -1,8 +1,8 @@
 import { bindTexture, compilePrograms, createContext, loadImage, textureFromImage, type GL, type Program } from "@/lib/gl";
 import type { Bands } from "@/modules/audio/bands";
 import { compiled, SceneFrame, Warm } from "@/lib/scene";
-import { stoneGrain } from "@/modules/olympos/grain";
-import { OlymposPass, type OlymposState } from "@/modules/olympos/pass";
+import { stoneGrain } from "@/modules/olympus/grain";
+import { OlympusPass, type OlympusState } from "@/modules/olympus/pass";
 import { StatuePass, type StatueState } from "@/modules/statues/pass";
 import type { StatueId } from "@/modules/statues/scenes";
 import { CLOUD_FRAG, FIRST_CLOUD_FRAG, PRINT_FRAG, SKY_VERT } from "./shaders";
@@ -10,7 +10,7 @@ import { CLOUD_FRAG, FIRST_CLOUD_FRAG, PRINT_FRAG, SKY_VERT } from "./shaders";
 export type RGB = readonly [number, number, number];
 
 export interface SkyState {
-  /** saçak, küme, katman, nimbus, tül, yumak ağırlıkları */
+  /** weights of cirrus, cumulus, stratus, nimbus, cirrostratus, cirrocumulus */
   kind: readonly [number, number, number, number, number, number];
   top: RGB;
   horizon: RGB;
@@ -19,9 +19,9 @@ export interface SkyState {
   rain: number;
   portrait: number;
   flash: number;
-  /** Portrenin gökteki yeri: merkez x, y, yarı en, yarı boy (yükseklik = 1) */
+  /** Place of the portrait in the sky: centre x, y, half width, half height (height = 1) */
   portraitRect: readonly [number, number, number, number];
-  olympos: OlymposState;
+  olympus: OlympusState;
   statue: StatueState | null;
 }
 
@@ -32,17 +32,17 @@ export class SkyRenderer {
   private queen: WebGLTexture | null = null;
   private vao: WebGLVertexArrayObject | null;
   private low = [1, 1];
-  /** Gerçekçi sahneler aynı tamponu ve taş dokusunu paylaşır */
+  /** The realistic scenes share one buffer and one stone texture */
   private scene: SceneFrame;
   private grain;
   private allClouds: Warm<{ cloud: Program }>;
-  private olympos: OlymposPass;
+  private olympus: OlympusPass;
   private statues: StatuePass;
-  /** Heykel yüklendikten sonra yavaşça belirsin */
+  /** Let the statue appear slowly once it has loaded */
   private shown = 0;
   private last = 0;
   private dpr = 1;
-  /** Bulut geçişinin çözünürlük oranı. Kare süresi uzarsa düşer. */
+  /** Resolution ratio of the cloud pass. Drops when frames take longer. */
   quality = 0.5;
 
   static async create(canvas: HTMLCanvasElement): Promise<SkyRenderer | null> {
@@ -62,7 +62,7 @@ export class SkyRenderer {
     this.scene = new SceneFrame(gl);
     this.grain = stoneGrain(gl);
     this.allClouds = new Warm(() => compiled(gl, { cloud: [SKY_VERT, CLOUD_FRAG] }));
-    this.olympos = new OlymposPass(gl, this.scene, this.grain);
+    this.olympus = new OlympusPass(gl, this.scene, this.grain);
     this.statues = new StatuePass(gl, this.scene, this.grain);
     this.vao = gl.createVertexArray();
     this.fbo = gl.createFramebuffer();
@@ -70,7 +70,7 @@ export class SkyRenderer {
   }
 
   loadEirene(src: string) {
-    return this.olympos.load(src);
+    return this.olympus.load(src);
   }
 
   loadStatues(ids: readonly StatueId[]) {
@@ -104,7 +104,7 @@ export class SkyRenderer {
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo);
     gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.target, 0);
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    // Gerçekçi sahne buluttan daha ince ayrıntı ister
+    // A realistic scene needs finer detail than the clouds
     this.scene.resize(Math.round(width * this.quality * 2), Math.round(height * this.quality * 2));
   }
 
@@ -116,16 +116,16 @@ export class SkyRenderer {
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, this.fbo);
     gl.viewport(0, 0, this.low[0], this.low[1]);
-    const { statue, olympos } = state;
+    const { statue, olympus } = state;
     const now = performance.now();
     const up = statue && this.statues.ready(statue.id) ? 1 : -9;
     this.shown = Math.min(1, Math.max(0, this.shown + (up * Math.min(100, now - this.last)) / 900));
     this.last = now;
-    const presence = statue ? statue.presence * this.shown : olympos.presence;
+    const presence = statue ? statue.presence * this.shown : olympus.presence;
     if (presence < 0.999) this.drawClouds(time, state, bands, pointer);
     if (presence > 0.001) {
       if (statue) this.statues.render(time, statue, bands, pointer, state.flash);
-      else this.olympos.render(time, olympos, bands, pointer);
+      else this.olympus.render(time, olympus, bands, pointer);
     }
 
     gl.bindFramebuffer(gl.FRAMEBUFFER, null);
@@ -165,9 +165,9 @@ export class SkyRenderer {
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
 
-  /** Gerçekçi sahneleri kareler arasında, hikâyedeki sırayla hazırlar. */
+  /** Prepares the realistic scenes between frames, in story order. */
   warmStep() {
-    const steps = [this.allClouds, this.grain, this.statues.kit, this.olympos.kit];
+    const steps = [this.allClouds, this.grain, this.statues.kit, this.olympus.kit];
     return steps.every((w) => w.step());
   }
 
@@ -176,7 +176,7 @@ export class SkyRenderer {
     gl.deleteProgram(this.firstCloud.id);
     if (this.allClouds.ready) gl.deleteProgram(this.allClouds.ready.cloud.id);
     gl.deleteProgram(this.print.id);
-    this.olympos.dispose();
+    this.olympus.dispose();
     this.statues.dispose();
     this.scene.release();
     gl.deleteTexture(this.grain.ready);

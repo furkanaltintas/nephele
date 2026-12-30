@@ -8,7 +8,7 @@ interface Props {
   onSeek: (beat: number) => void;
 }
 
-/** Alt kenardaki fitil: yanan ucu hikâyedeki yeri gösterir, sürükleyince oraya gidilir. */
+/** The fuse along the bottom: its burning tip shows the place in the story, dragging it goes there. */
 export function Fuse({ canvas, onSeek }: Props) {
   const box = useRef<HTMLDivElement>(null);
   const seek = (e: React.PointerEvent) => {
@@ -22,7 +22,7 @@ export function Fuse({ canvas, onSeek }: Props) {
       data-fuse
       role="slider"
       tabIndex={0}
-      aria-label="Hikâyedeki yerin"
+      aria-label="Your place in the story"
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={0}

@@ -2,7 +2,7 @@ import "server-only";
 import { createHash, randomBytes } from "node:crypto";
 import { NextResponse, type NextRequest } from "next/server";
 
-const COOKIE = "bulutname_sahip";
+const COOKIE = "nephele_owner";
 const YEAR = 60 * 60 * 24 * 365;
 
 const hash = (s: string) => createHash("sha256").update(s).digest("hex");
@@ -10,7 +10,7 @@ const hash = (s: string) => createHash("sha256").update(s).digest("hex");
 export const fail = (status: number, message: string, headers?: HeadersInit) =>
   NextResponse.json({ error: message }, { status, headers });
 
-/** Hesap yok: tarayıcıya verilen rastgele anahtarın özeti kaydın sahibidir. */
+/** No accounts: the hash of a random key given to the browser owns the record. */
 export function readOwner(token: string | undefined): string | null {
   return token && /^[0-9a-f]{48}$/.test(token) ? hash(token) : null;
 }
@@ -28,7 +28,7 @@ export function issueOwner(req: NextRequest) {
   };
 }
 
-/** Başka siteden gelen yazma isteklerini geri çevirir. */
+/** Turns away write requests that come from another site. */
 export function sameOrigin(req: NextRequest) {
   const origin = req.headers.get("origin");
   if (!origin) return false;
@@ -39,7 +39,7 @@ export function sameOrigin(req: NextRequest) {
   }
 }
 
-/** Bellekte kayan pencere. Birden çok sunucuda ortak bir depoya taşınmalı. */
+/** Sliding window in memory. With several servers it has to move to a shared store. */
 const WINDOW = 10 * 60_000;
 const LIMIT = 12;
 const hits = new Map<string, number[]>();

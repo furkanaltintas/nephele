@@ -27,7 +27,7 @@ export function listVoices(
   };
 }
 
-/** Krallığı istemci değil sunucu belirler. */
+/** The server decides the kingdom, not the client. */
 export function addVoice(repo: VoiceRepository, input: z.output<typeof newVoiceSchema>, owner: string) {
   const record = repo.add({
     name: input.name || null,

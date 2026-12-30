@@ -5,10 +5,10 @@ import { KINGDOMS } from "@/modules/kingdoms";
 import { STATUES } from "@/modules/statues/scenes";
 import { sampleStory, scene } from "@/modules/story/timeline";
 
-const statues = KINGDOMS.filter((k) => k.form === "heykel");
+const statues = KINGDOMS.filter((k) => k.form === "statue");
 
-describe("heykeller", () => {
-  it.each(statues.map((k) => k.id))("%s için sahne ve sağlam bir tarama dosyası var", (id) => {
+describe("statues", () => {
+  it.each(statues.map((k) => k.id))("%s has a scene and an intact scan file", (id) => {
     expect(STATUES).toHaveProperty(id);
     const file = gunzipSync(readFileSync(`public/statues/${id}.bin`));
     const n = file.readUInt32LE(0);
@@ -22,11 +22,11 @@ describe("heykeller", () => {
     expect(top).toBe(n - 1);
   });
 
-  it("heykel yalnızca kendi sahnesinde görünür, sınırlarda gök kapanır", () => {
+  it("a statue only shows in its own scene, the sky closes at the borders", () => {
     for (const k of KINGDOMS) {
       const s = scene(k.id);
       const middle = sampleStory((s.from + s.to) / 2, 1.78).statue;
-      expect(middle?.id).toBe(k.form === "heykel" ? k.id : undefined);
+      expect(middle?.id).toBe(k.form === "statue" ? k.id : undefined);
       if (middle) expect(middle.presence).toBe(1);
       expect(sampleStory(s.from + 1e-6, 1.78).statue?.presence ?? 0).toBeLessThan(0.001);
     }

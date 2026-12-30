@@ -1,19 +1,19 @@
 @import "tailwindcss";
 
 @theme {
-  --color-murekkep: #1e1426;
-  --color-kagit: #e7ece4;
-  --color-kagit-koyu: #d3dcd0;
-  --color-erguvan: #7b1e5e;
-  --color-erguvan-acik: #f0b8dc;
-  --color-bakir: #3f7a70;
-  --color-kor: #b3380f;
-  --font-gotik: "Grenze Gotisch Variable", "Grenze", serif;
-  --font-metin: "Grenze", Georgia, serif;
-  --text-kucuk: 1.0625rem;
-  --text-govde: 1.375rem;
-  --text-tanri: clamp(2.75rem, 5.6vw, 6rem);
-  --text-baslik: clamp(3rem, 8vw, 8.5rem);
+  --color-ink: #1e1426;
+  --color-paper: #e7ece4;
+  --color-paper-koyu: #d3dcd0;
+  --color-mulberry: #7b1e5e;
+  --color-mulberry-light: #f0b8dc;
+  --color-verdigris: #3f7a70;
+  --color-ember: #b3380f;
+  --font-display: "Grenze Gotisch Variable", "Grenze", serif;
+  --font-body: "Grenze", Georgia, serif;
+  --text-small: 1.0625rem;
+  --text-body: 1.375rem;
+  --text-god: clamp(2.75rem, 5.6vw, 6rem);
+  --text-title: clamp(3rem, 8vw, 8.5rem);
 }
 
 :root {
@@ -21,20 +21,20 @@
   background: #dcd9c2;
 }
 
-/* Site tek ekrandır: sayfa kaymaz, kaydırma çubuğu da yoktur */
+/* The site is a single screen: the page never scrolls and has no scrollbar */
 html,
 body {
   height: 100%;
   overflow: hidden;
   overscroll-behavior: none;
 }
-/* Yazı büyütülürse ya da ekran çok küçükse içerik yine ulaşılabilir kalsın; çubuk görünmez */
-.tek-ekran {
+/* Content stays reachable when text is enlarged or the screen is tiny; the bar stays hidden */
+.screen {
   height: 100dvh;
   overflow: hidden auto;
   scrollbar-width: none;
 }
-.tek-ekran::-webkit-scrollbar {
+.screen::-webkit-scrollbar {
   display: none;
 }
 
@@ -43,32 +43,32 @@ html {
 }
 
 body {
-  font-family: var(--font-metin);
-  font-size: var(--text-govde);
+  font-family: var(--font-body);
+  font-size: var(--text-body);
   line-height: 1.38;
-  color: var(--color-murekkep);
-  background: var(--color-kagit);
+  color: var(--color-ink);
+  background: var(--color-paper);
 }
 
 ::selection {
-  background: var(--color-erguvan);
-  color: var(--color-kagit);
+  background: var(--color-mulberry);
+  color: var(--color-paper);
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-erguvan);
+  outline: 3px solid var(--color-mulberry);
   outline-offset: 3px;
   border-radius: 2px;
 }
 
 .is-night :focus-visible {
-  outline-color: var(--color-erguvan-acik);
+  outline-color: var(--color-mulberry-light);
 }
 
 h1,
 h2,
 h3 {
-  font-family: var(--font-gotik);
+  font-family: var(--font-display);
   line-height: 0.92;
   text-wrap: balance;
 }
@@ -77,8 +77,8 @@ p {
   text-wrap: pretty;
 }
 
-/* Tek düğme dili: kâğıt etiket */
-.dugme {
+/* One button style: a paper label */
+.btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -88,21 +88,21 @@ p {
   font-size: 1.25rem;
   font-weight: 500;
   line-height: 1.1;
-  color: var(--color-kagit);
-  background: var(--color-murekkep);
+  color: var(--color-paper);
+  background: var(--color-ink);
   cursor: pointer;
   transition:
     background-color 160ms,
     color 160ms,
     translate 120ms;
 }
-.dugme:hover:not(:disabled) {
-  background: var(--color-erguvan);
+.btn:hover:not(:disabled) {
+  background: var(--color-mulberry);
 }
-.dugme:active:not(:disabled) {
+.btn:active:not(:disabled) {
   translate: 0 2px;
 }
-.dugme:disabled {
+.btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
