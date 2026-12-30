@@ -39,7 +39,8 @@ export class Stage {
   private reduced = matchMedia("(prefers-reduced-motion: reduce)");
 
   /** Resimler sonradan gelir; o zamana kadar da, hiç gelmezse de hikâye yazılarıyla yürür. */
-  private art: { sky: SkyRenderer; paper: PaperRenderer } | null = null;
+  private sky: SkyRenderer | null = null;
+  private paper: PaperRenderer | null = null;
   private voices: readonly (readonly number[])[] = [];
 
   constructor(private el: StageElements) {
@@ -64,21 +65,37 @@ export class Stage {
 
   /** Ekran kartı 3B çizemiyorsa false döner. */
   async load(): Promise<boolean> {
-    const [sky, paper] = await Promise.all([SkyRenderer.create(this.el.sky), PaperRenderer.create(this.el.paper)]);
-    if (!sky || !paper || this.abort.signal.aborted) {
-      sky?.dispose();
+    // Bulutların derlenmesi uzun sürer; portre onu beklemez
+    const drawn = await Promise.all([this.loadPaper(), this.loadSky()]);
+    return this.abort.signal.aborted || drawn.every(Boolean);
+  }
+
+  private async loadPaper() {
+    const paper = await PaperRenderer.create(this.el.paper);
+    if (!paper || this.abort.signal.aborted) {
       paper?.dispose();
-      return this.abort.signal.aborted;
+      return false;
     }
-    this.art = { sky, paper };
+    this.paper = paper;
     paper.setVoices(this.voices);
     this.resize();
-    this.el.root.classList.add("is-drawn");
-    const small = innerWidth < 720;
-    await paper.load("hera", small ? "hera-sm.webp" : "hera.webp");
-    void sky.load("/art/hera-sm.webp");
+    await paper.load("hera", innerWidth < 720 ? "hera-sm.webp" : "hera.webp");
+    this.el.root.classList.add("is-torn");
     // Tanrılar arkadan gelir; ilk ekranı bekletmez
     void Promise.all(KINGDOMS.map((k) => paper.load(k.id))).catch(console.error);
+    return true;
+  }
+
+  private async loadSky() {
+    const sky = await SkyRenderer.create(this.el.sky);
+    if (!sky || this.abort.signal.aborted) {
+      sky?.dispose();
+      return false;
+    }
+    this.sky = sky;
+    this.resize();
+    this.el.root.classList.add("is-drawn");
+    void sky.load("/art/hera-sm.webp").catch(console.error);
     void sky.loadStatue("/art/eirene.webp").catch(console.error);
     const warm = () => {
       if (!this.abort.signal.aborted && !sky.warmStep()) setTimeout(warm, 20);
@@ -95,7 +112,7 @@ export class Stage {
 
   setVoices(envelopes: readonly (readonly number[])[]) {
     this.voices = envelopes;
-    this.art?.paper.setVoices(envelopes);
+    this.paper?.setVoices(envelopes);
   }
 
   dispose() {
@@ -103,16 +120,16 @@ export class Stage {
     this.journey.dispose();
     this.observer.disconnect();
     cancelAnimationFrame(this.raf);
-    this.art?.sky.dispose();
-    this.art?.paper.dispose();
+    this.sky?.dispose();
+    this.paper?.dispose();
   }
 
   private resize() {
     this.w = Math.max(1, this.el.sky.clientWidth);
     this.h = Math.max(1, this.el.sky.clientHeight);
     const dpr = Math.min(devicePixelRatio || 1, this.dprCap);
-    this.art?.sky.resize(this.w, this.h, dpr);
-    this.art?.paper.resize(this.w, this.h, dpr);
+    this.sky?.resize(this.w, this.h, dpr);
+    this.paper?.resize(this.w, this.h, dpr);
     const t = this.el.fuse;
     t.width = Math.round(t.clientWidth * dpr);
     t.height = Math.round(t.clientHeight * dpr);
@@ -154,7 +171,7 @@ export class Stage {
     // Buluttaki yüz kâğıttakiyle aynı yerde belirir
     this.flash = Math.max(0, this.flash - dt * 3.5);
     if (motion && frame.sky.rain > 0.6 && bands.level > 0.82 && this.flash <= 0) this.flash = 0.5;
-    this.art?.sky.render(
+    this.sky?.render(
       this.clock,
       {
         ...frame.sky,
@@ -168,7 +185,7 @@ export class Stage {
 
     const draws: SheetDraw[] = frame.gods.map((k) => ({ sheet: k.id, pose: k.pose }));
     draws.push({ sheet: "hera", pose: hera, forge: frame.forge, burn: frame.burn });
-    this.art?.paper.render(draws, { time: this.clock, bands, pointer: this.pointer, motion });
+    this.paper?.render(draws, { time: this.clock, bands, pointer: this.pointer, motion });
 
     this.writeScenes(frame.night);
     this.drawFuse(wave, bands, frame.night);
@@ -248,8 +265,8 @@ export class Stage {
    * GPU değil tarayıcı koyuyordur; eski çözünürlüğe döner ve bir daha denemez.
    */
   private watchSpeed(elapsed: number) {
-    if (!this.art || this.settled || elapsed > 0.25) return;
-    const { sky } = this.art;
+    const { sky } = this;
+    if (!sky || !this.paper || this.settled || elapsed > 0.25) return;
     this.frames++;
     this.spent += elapsed;
     if (this.frames < 90) return;

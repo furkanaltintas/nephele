@@ -25,7 +25,8 @@
   opacity: 0;
   transition: opacity 700ms;
 }
-.root:global(.is-drawn) .canvas {
+.root:global(.is-drawn) .canvas:not([role]),
+.root:global(.is-torn) .canvas[role] {
   opacity: 1;
 }
 
