@@ -11,18 +11,9 @@ export function SiteNav({ home = false }: { home?: boolean }) {
             Bulutname
           </Link>
         )}
-        <ul className="flex gap-x-4 whitespace-nowrap max-sm:text-[1.2rem] sm:gap-x-6">
-          <li>
-            <Link href="/defter" className="bag">
-              Defter
-            </Link>
-          </li>
-          <li>
-            <Link href="/hakkinda" className="bag">
-              Künye
-            </Link>
-          </li>
-        </ul>
+        <Link href="/hakkinda" className="bag max-sm:text-[1.2rem]">
+          Künye
+        </Link>
       </nav>
     </header>
   );

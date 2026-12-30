@@ -4,7 +4,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { DELETE } from "@/app/api/voices/[id]/route";
 import { GET, POST } from "@/app/api/voices/route";
 import { migrate } from "@/lib/db";
-import { allegiance, bandsFromDrawing } from "@/modules/voices/allegiance";
+import { allegiance } from "@/modules/voices/allegiance";
 import { newVoiceSchema } from "@/modules/voices/schema";
 import { sqliteVoices, type VoiceRepository } from "@/modules/voices/server/repository";
 import { listVoices } from "@/modules/voices/server/service";
@@ -22,16 +22,6 @@ describe("tanrı seçimi", () => {
     [{ low: 0.5, mid: 0.36, high: 0.14 }, "eos"],
     [{ low: 0, mid: 0, high: 0 }, "eos"],
   ] as const)("%o sesini %s duyar", (heard, god) => expect(allegiance(heard)).toBe(god));
-
-  it.each([
-    [80, "athena"],
-    [22, "afrodit"],
-    [15, "artemis"],
-    [8, "eos"],
-    [2, "zeus"],
-  ] as const)("çizimde komşu çubuk farkı %i ise %s duyar", (jump, god) =>
-    expect(allegiance(bandsFromDrawing(Array.from({ length: 48 }, (_, i) => 10 + (i % 2) * jump)))).toBe(god),
-  );
 });
 
 describe("doğrulama", () => {

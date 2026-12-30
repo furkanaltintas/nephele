@@ -28,7 +28,6 @@ class SoundEngine {
   private leveler = new BandLeveler();
   private status: SoundStatus = IDLE;
   private listeners = new Set<() => void>();
-  private raw: Bands = SILENCE;
 
   subscribe = (fn: () => void) => {
     this.listeners.add(fn);
@@ -134,13 +133,9 @@ class SoundEngine {
 
   /** Karede bir kez çağrılır. */
   frame(dt: number): Bands {
-    if (this.status.source === "off" || !this.analyser || !this.ctx) {
-      this.raw = SILENCE;
-      return this.leveler.push(SILENCE, dt);
-    }
+    if (this.status.source === "off" || !this.analyser || !this.ctx) return this.leveler.push(SILENCE, dt);
     this.analyser.getByteFrequencyData(this.freq);
-    this.raw = readBands(this.freq, this.ctx.sampleRate);
-    return this.leveler.push(this.raw, dt);
+    return this.leveler.push(readBands(this.freq, this.ctx.sampleRate), dt);
   }
 
   /** Anlık dalga biçimi, -1..1. Ses kapalıyken null. */
@@ -156,44 +151,6 @@ class SoundEngine {
 
   pluck(step: number) {
     if (this.status.source === "wind") this.wind?.pluck(step);
-  }
-
-  async playVoice(envelope: readonly number[], base: number, seconds = 2.4) {
-    const { wind } = await this.ensure();
-    if (this.status.source !== "wind") {
-      wind.setVolume(0.5);
-      window.setTimeout(() => this.status.source !== "wind" && wind.setVolume(0), seconds * 1000 + 300);
-    }
-    wind.playEnvelope(envelope, base, seconds);
-  }
-
-  /**
-   * Bir sesi dinler ve yalnızca şiddet eğrisi ile bant toplamlarını döndürür.
-   * Ham ses hiçbir yere yazılmaz.
-   */
-  async capture(seconds: number, onProgress: (t: number, level: number) => void, signal: AbortSignal) {
-    if (this.status.source !== "mic") await this.use("mic");
-    if (this.status.source !== "mic") throw new Error(this.status.error ?? "Mikrofon açılamadı.");
-    const levels: number[] = [];
-    const sum = { low: 0, mid: 0, high: 0 };
-    const start = performance.now();
-    return new Promise<{ levels: number[]; bands: typeof sum }>((resolve, reject) => {
-      const tick = () => {
-        if (signal.aborted) return reject(new DOMException("", "AbortError"));
-        const t = (performance.now() - start) / 1000;
-        const wave = this.waveform();
-        let peak = 0;
-        if (wave) for (let i = 0; i < wave.length; i += 2) peak = Math.max(peak, Math.abs(wave[i] - 128) / 128);
-        levels.push(peak);
-        sum.low += this.raw.low;
-        sum.mid += this.raw.mid;
-        sum.high += this.raw.high;
-        onProgress(Math.min(1, t / seconds), peak);
-        if (t >= seconds) resolve({ levels, bands: sum });
-        else requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    });
   }
 }
 

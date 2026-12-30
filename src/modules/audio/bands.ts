@@ -57,18 +57,3 @@ export class BandLeveler {
     return next;
   }
 }
-
-/** Değişken sayıda ses şiddeti örneğini sabit sayıda çubuğa indirger (0..100). */
-export function toEnvelope(samples: readonly number[], size: number): number[] {
-  if (samples.length === 0) return new Array(size).fill(0);
-  const bars = Array.from({ length: size }, (_, i) => {
-    const a = Math.floor((i * samples.length) / size);
-    const b = Math.max(a + 1, Math.floor(((i + 1) * samples.length) / size));
-    let max = 0;
-    for (let j = a; j < b && j < samples.length; j++) max = Math.max(max, samples[j]);
-    return max;
-  });
-  const top = Math.max(...bars);
-  if (top <= 0.0001) return bars.map(() => 0);
-  return bars.map((v) => Math.round(Math.pow(v / top, 0.8) * 100));
-}

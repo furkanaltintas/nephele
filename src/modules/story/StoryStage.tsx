@@ -6,7 +6,7 @@ import { sound } from "@/modules/audio/engine";
 import { SoundDock } from "@/modules/audio/SoundDock";
 import { useSound } from "@/modules/audio/useSound";
 import { KINGDOMS } from "@/modules/kingdoms";
-import { fetchVoices, VOICES_CHANGED } from "@/modules/voices/client";
+import { fetchVoices } from "@/modules/voices/client";
 import { Fuse } from "./Fuse";
 import { Stage } from "./stage";
 import css from "./story.module.css";
@@ -23,19 +23,16 @@ export function StoryStage() {
 
   useEffect(() => {
     const scenes = [...root.current!.querySelectorAll<HTMLElement>("[data-scene]")];
-    const voices = () =>
-      fetchVoices({ limit: 24 }).then(
-        (p) => {
-          stage.current?.setVoices(p.voices.map((v) => v.envelope));
-          setBurning(p.voices.length);
-        },
-        () => {}, // Ateş, ses olmadan da varsayılan boyla yanar
-      );
-
     const s = new Stage({ root: root.current!, sky: sky.current!, paper: paper.current!, fuse: fuse.current!, scenes });
     stage.current = s;
     s.start();
-    void voices();
+    fetchVoices({ limit: 24 }).then(
+      (p) => {
+        stage.current?.setVoices(p.voices.map((v) => v.envelope));
+        setBurning(p.voices.length);
+      },
+      () => {}, // Ateş, ses olmadan da varsayılan boyla yanar
+    );
     s.load().then(
       (ok) => ok || setStill(true),
       (e) => {
@@ -43,9 +40,7 @@ export function StoryStage() {
         setStill(true);
       },
     );
-    addEventListener(VOICES_CHANGED, voices);
     return () => {
-      removeEventListener(VOICES_CHANGED, voices);
       s.dispose();
       stage.current = null;
     };
@@ -100,7 +95,7 @@ export function StoryStage() {
         <div className={css.fire}>
           <h2 className={css.reveal}>Parçalar ateşle kapanır.</h2>
           <p>
-            Yarıklarda yanan alevin boyu, Defter’deki seslerin dalgasından gelir
+            Yarıklarda yanan alevin boyu, kayıtlı seslerin dalgasından gelir
             {burning > 0 ? `. Şu an ateşte ${burning} ses var.` : "."}
           </p>
         </div>

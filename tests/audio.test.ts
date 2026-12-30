@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BandLeveler, readBands, toEnvelope } from "@/modules/audio/bands";
+import { BandLeveler, readBands } from "@/modules/audio/bands";
 
 const RATE = 48000;
 const BINS = 1024;
@@ -36,19 +36,5 @@ describe("BandLeveler", () => {
       expect(v).toBeGreaterThanOrEqual(0);
       expect(v).toBeLessThanOrEqual(1);
     });
-  });
-});
-
-describe("toEnvelope", () => {
-  it("örnek sayısından bağımsız olarak istenen boyda çubuk verir", () => {
-    for (const n of [1, 7, 48, 500]) {
-      const e = toEnvelope(Array.from({ length: n }, (_, i) => i + 1), 48);
-      expect(e).toHaveLength(48);
-      expect(Math.max(...e)).toBe(100);
-    }
-  });
-  it("sessizliği sıfır olarak bırakır", () => {
-    expect(toEnvelope([], 4)).toEqual([0, 0, 0, 0]);
-    expect(toEnvelope([0, 0], 4)).toEqual([0, 0, 0, 0]);
   });
 });

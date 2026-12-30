@@ -92,26 +92,6 @@ export class Wind {
     this.tone(note, amount, 0.7, "triangle");
   }
 
-  /** Kayıtlı bir sesi, krallığının perdesinde yeniden seslendirir. */
-  playEnvelope(envelope: readonly number[], base: number, seconds: number) {
-    const { ctx } = this;
-    const t0 = ctx.currentTime + 0.03;
-    const osc = ctx.createOscillator();
-    osc.type = "triangle";
-    osc.frequency.value = base;
-    const g = ctx.createGain();
-    g.gain.value = 0;
-    envelope.forEach((v, i) => {
-      const t = t0 + (i / envelope.length) * seconds;
-      g.gain.linearRampToValueAtTime((v / 100) * 0.3, t);
-      osc.frequency.linearRampToValueAtTime(base * (1 + (v / 100) * 0.12), t);
-    });
-    g.gain.linearRampToValueAtTime(0, t0 + seconds + 0.12);
-    osc.connect(g).connect(this.output);
-    osc.start(t0);
-    osc.stop(t0 + seconds + 0.2);
-  }
-
   dispose() {
     this.sources.forEach((s) => s.stop());
     this.output.disconnect();
