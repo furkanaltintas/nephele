@@ -77,17 +77,6 @@ p {
   text-wrap: pretty;
 }
 
-.bag {
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 0.18em;
-  text-decoration-color: color-mix(in oklab, currentColor 35%, transparent);
-  transition: text-decoration-color 160ms;
-}
-.bag:hover {
-  text-decoration-color: currentColor;
-}
-
 /* Tek düğme dili: kâğıt etiket */
 .dugme {
   display: inline-flex;
@@ -116,17 +105,6 @@ p {
 .dugme:disabled {
   opacity: 0.45;
   cursor: not-allowed;
-}
-.dugme.bos {
-  color: inherit;
-  background: transparent;
-  box-shadow: inset 0 0 0 2px currentColor;
-}
-.dugme.bos:hover:not(:disabled),
-.dugme.bos:is([aria-pressed="true"], [aria-selected="true"]) {
-  color: var(--color-kagit);
-  background: var(--color-erguvan);
-  box-shadow: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

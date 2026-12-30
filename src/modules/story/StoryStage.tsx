@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { SiteNav } from "@/components/SiteNav";
 import { sound } from "@/modules/audio/engine";
 import { SoundDock } from "@/modules/audio/SoundDock";
 import { useSound } from "@/modules/audio/useSound";
@@ -131,7 +130,6 @@ export function StoryStage() {
         <p>Odysseia’ya göre buraya ne yağmur düşer ne kar.</p>
       </div>
 
-      <SiteNav home />
       <div className={css.dock}>
         <Fuse canvas={fuse} onSeek={(beat) => stage.current?.journey.seek(beat)} />
         <SoundDock />

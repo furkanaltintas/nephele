@@ -219,22 +219,6 @@
   max-width: 32ch;
 }
 
-/* Aydınlık gökte gezinme de okunsun */
-.root::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 8rem;
-  background: linear-gradient(rgb(18 12 24 / 0.55), transparent);
-  opacity: 0;
-  pointer-events: none;
-  z-index: 1;
-  transition: opacity 500ms;
-}
-.root:global(.is-night)::after {
-  opacity: 1;
-}
-
 .dock {
   z-index: 3;
   position: absolute;
