@@ -1,134 +1,136 @@
-# Bulutname
+# Nephele
 
-![Açılış: Hera'nın on bir parçaya ayrılmış portresi bulutların önünde](docs/gorseller/acilis.webp)
+![Opening: the portrait of Hera, torn into eleven pieces, in front of the clouds](docs/images/opening.webp)
 
-Sese duyarlı, tek ekranlık bir bulut hikâyesi. Olympos'un kraliçesi Hera'nın portresi on bir parçaya ayrılır. Beş tanrının göğünden geçilir, parçalar ateşle birleşir, kâğıt yanar ve yol Olympos'un kapısına çıkar.
+A sound-reactive story of clouds and Greek gods, told on a single screen. A portrait of Hera, queen of Olympus, is torn into eleven pieces. The journey passes through the skies of five gods, the pieces join in fire, the paper burns, and the way ends at the gate of Olympus.
 
-Sayfa kaymaz. Tekerlek, parmak, ok tuşları ya da alttaki fitil hikâyeyi ileri ve geri sarar. `Home` başa, `End` Olympos'a götürür.
+In the myth, Zeus gave a cloud the face of Hera. That cloud is Nephele, and it is what Hera turns into here once the paper is gone.
 
-## Ateş
+The page never scrolls. The wheel, a finger, the arrow keys or the fuse along the bottom wind the story forward and back. `Home` goes to the start, `End` to Olympus.
 
-![Parçalar alev alarak birleşir, kâğıt yanar ve Hera buluta dönüşür](docs/gorseller/ates.webp)
+## The fire
 
-Portreyi birleştiren alevin boyu veritabanındaki ses kayıtlarının dalgasından gelir. Kâğıt yanınca Hera buluta dönüşür.
+![The pieces catch fire and join, the paper burns and Hera turns into a cloud](docs/images/fire.webp)
 
-## Beş tanrı, beş gök
+The height of the flames comes from the waveforms of the voices stored in the database.
 
-Her tanrı bir bulut türünün sahibidir ve kendine ait bir sesi duyar.
+## Five gods, five skies
 
-| Tanrı | Bulutu | Duyduğu ses | Dene |
+Each god owns a type of cloud and hears a sound of their own.
+
+| God | Cloud | Hears | Try |
 |---|---|---|---|
-| Athena | Saçak, *Cirrus* | Tiz | Islık çal, anahtarlarını salla |
-| Eos | Katman, *Stratus* | Orta | Mırıldan, uzun bir ünlü tut |
-| Zeus | Küme, *Cumulus* | Kalın | Masaya vur, göğsünden konuş |
-| Artemis | Tül, *Cirrostratus* | Fısıltı | Uzun bir "ş" sesi çıkar |
-| Afrodit | Yumak, *Cirrocumulus* | Kalın ve tiz birlikte | Ellerini çırp |
+| Athena | Mares' tails, *Cirrus* | High notes | Whistle, shake your keys |
+| Eos | Layer cloud, *Stratus* | Middle tones | Hum a long note |
+| Zeus | Heap cloud, *Cumulus* | Low sounds | Knock on the table |
+| Artemis | Veil cloud, *Cirrostratus* | Whispers | Make a long "sh" |
+| Aphrodite | Mackerel sky, *Cirrocumulus* | Low and high at once | Clap your hands |
 
-![Zeus bulut denizinin içinde, şimşek kaldırdığı ele iniyor](docs/gorseller/zeus.webp)
-
-<table>
-  <tr>
-    <td width="50%"><img src="docs/gorseller/athena.webp" alt="Athena, şafakta suyun içindeki sütunların arasında"></td>
-    <td width="50%"><img src="docs/gorseller/artemis.webp" alt="Artemis, dolunayın önünde geyiği ve İfigenia ile"></td>
-  </tr>
-  <tr>
-    <td width="50%"><img src="docs/gorseller/eos.webp" alt="Eos, yırtık kâğıt üzerinde"></td>
-    <td width="50%"><img src="docs/gorseller/afrodit.webp" alt="Afrodit, gün doğarken denizin üstünde"></td>
-  </tr>
-</table>
-
-Dört heykel, Kopenhag'daki Statens Museum for Kunst'un 3B taramalarından gelir. Eos ve Hera yırtık kâğıt üzerindeki tablolardır.
-
-## Olympos
-
-![Olympos'un kapısı, iki yanında yanan ateşlerle](docs/gorseller/kapi.webp)
+![Zeus in a sea of clouds, lightning striking his raised hand](docs/images/zeus.webp)
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/gorseller/avlu.webp" alt="Eirene'nin avlusu, havuz ve kemer"></td>
-    <td width="50%"><img src="docs/gorseller/olympos.webp" alt="Son sahne: bulutların üstünde Olympos"></td>
+    <td width="50%"><img src="docs/images/athena.webp" alt="Athena among columns standing in water at dawn"></td>
+    <td width="50%"><img src="docs/images/artemis.webp" alt="Artemis in front of the full moon with her deer and Iphigenia"></td>
+  </tr>
+  <tr>
+    <td width="50%"><img src="docs/images/eos.webp" alt="Eos on torn paper"></td>
+    <td width="50%"><img src="docs/images/aphrodite.webp" alt="Aphrodite on the sea at sunrise"></td>
   </tr>
 </table>
 
-## Telefonda
+The four statues come from 3D scans by Statens Museum for Kunst in Copenhagen. Eos and Hera are paintings on torn paper.
+
+## Olympus
+
+![The gate of Olympus with a fire burning on each side](docs/images/gate.webp)
+
+<table>
+  <tr>
+    <td width="50%"><img src="docs/images/court.webp" alt="Eirene's court with its pool and arch"></td>
+    <td width="50%"><img src="docs/images/olympus.webp" alt="Last scene: Olympus above the clouds"></td>
+  </tr>
+</table>
+
+## On a phone
 
 <p>
-  <img src="docs/gorseller/telefon-acilis.webp" width="24%" alt="Telefonda açılış">
-  <img src="docs/gorseller/telefon-athena.webp" width="24%" alt="Telefonda Athena">
-  <img src="docs/gorseller/telefon-artemis.webp" width="24%" alt="Telefonda Artemis">
-  <img src="docs/gorseller/telefon-avlu.webp" width="24%" alt="Telefonda Eirene'nin avlusu">
+  <img src="docs/images/phone-opening.webp" width="24%" alt="Opening on a phone">
+  <img src="docs/images/phone-athena.webp" width="24%" alt="Athena on a phone">
+  <img src="docs/images/phone-artemis.webp" width="24%" alt="Artemis on a phone">
+  <img src="docs/images/phone-court.webp" width="24%" alt="Eirene's court on a phone">
 </p>
 
-## Çalıştırma
+## Running it
 
-Node 22.13 ya da üstü gerekir (`node:sqlite` kullanılır); proje Node 26 ile geliştirildi. Hesap ya da anahtar gerekmez.
+Needs Node 22.13 or later (it uses `node:sqlite`); developed on Node 26. No account or key is needed.
 
 ```bash
 npm install
 npm run dev
 ```
 
-Adres: http://localhost:3210
+Address: http://localhost:3210
 
-| Komut | İş |
+| Command | What it does |
 |---|---|
-| `npm run dev` | Geliştirme sunucusu |
-| `npm run build`, `npm start` | Üretim derlemesi ve sunucusu |
-| `npm test` | Birim ve uç nokta testleri |
-| `npm run lint`, `npm run typecheck` | Kod denetimi |
-| `npm run art -- <ad>` | Tabloyu kırpar, yırtar ve parça haritasını üretir |
-| `npm run statue -- <ad>` | 3B taramayı (STL) web için küçültür, kuytu gölgesini hesaplar |
+| `npm run dev` | Development server |
+| `npm run build`, `npm start` | Production build and server |
+| `npm test` | Unit and endpoint tests |
+| `npm run lint`, `npm run typecheck` | Code checks |
+| `npm run art -- <name>` | Crops and tears a painting and builds its tear map |
+| `npm run statue -- <name>` | Shrinks a 3D scan (STL) for the web and computes its occlusion |
 
-Son iki komutun okuduğu özgün tablolar ve taramalar depoda yoktur; `art-source` klasörüne konur. Siteyi çalıştırmak için gerekmezler.
+The last two read the original paintings and scans from `art-source`, which is not in the repository. The site runs without them.
 
-## Ses
+## Sound
 
-Gökyüzü üç kaynaktan birini dinler: üretilen rüzgâr, mikrofon ya da kendi müzik dosyan. Ses cihazda çözümlenir, sunucuya gönderilmez.
+The sky listens to one of three sources: generated wind, the microphone or a music file of your own. Sound is analysed on the device and never sent to the server.
 
-Veritabanındaki her ses 48 sayılık bir dalga biçimi ve üç bandın toplamı olarak saklanır; dağılımı hangi tanrının göğüne ait olduğunu belirler. İlk kurulumda altı örnek ses gelir. Ses eklemek ve silmek için arayüz yoktur; `/api/voices` uç noktaları kullanılır.
+Each voice in the database is stored as a waveform of 48 numbers and the totals of three bands; their balance decides which god's sky it belongs to. A fresh install comes with six sample voices. There is no interface for adding or deleting voices; the `/api/voices` endpoints do that.
 
-## Yapı
+## Structure
 
-Next.js (App Router), React, TypeScript, Tailwind CSS ve SQLite. Bütün sahneler doğrudan WebGL2 ile çizilir, 3B kütüphanesi kullanılmaz.
+Next.js (App Router), React, TypeScript, Tailwind CSS and SQLite. Every scene is drawn directly with WebGL2, without a 3D library.
 
-| Klasör | Sorumluluk |
+| Folder | Responsibility |
 |---|---|
-| `src/modules/story` | Zaman çizelgesi, yolculuk denetimi, sahne döngüsü |
-| `src/modules/sky` | Altı bulut türü ve baskı geçişi |
-| `src/modules/paper` | Yırtık kâğıt, ateş ve kıvılcımlar |
-| `src/modules/statues` | Tanrı heykelleri: her birinin ışığı, havası ve kamerası |
-| `src/modules/olympos` | Kapı, merdiven, avlu: geometri, gölge, yansıma |
-| `src/modules/audio` | Ses kaynakları, bant çözümleme, rüzgâr üretimi |
-| `src/modules/voices` | Ateşi besleyen sesler: şema, API, depo |
-| `src/modules/kingdoms` | Tanrılar, metinleri, bulut ve ses eşleşmeleri |
+| `src/modules/story` | Timeline, journey control, frame loop |
+| `src/modules/sky` | Six cloud types and the print pass |
+| `src/modules/paper` | Torn paper, fire and sparks |
+| `src/modules/statues` | Statues of the gods, each with its own light, air and camera |
+| `src/modules/olympus` | Gate, stairs and court: geometry, shadow, reflection |
+| `src/modules/audio` | Sound sources, band analysis, generated wind |
+| `src/modules/voices` | The voices that feed the fire: schema, API, storage |
+| `src/modules/kingdoms` | The gods, their texts, and their clouds and sounds |
 
-Hikâyedeki her an `src/modules/story/timeline.ts` içinde tek bir sayıdan hesaplanır.
+Every moment of the story is computed from a single number in `src/modules/story/timeline.ts`.
 
-Yeni bir tanrı eklemek için `kingdoms/index.ts` dosyasına bir kayıt girilir. `form: "kagit"` ise `npm run art` ile bir tablo, `form: "heykel"` ise `npm run statue` ile bir tarama ve `statues/scenes.ts` içinde bir sahne gerekir.
+A new god needs an entry in `kingdoms/index.ts`. With `form: "paper"` it also needs a painting made with `npm run art`; with `form: "statue"`, a scan made with `npm run statue` and a scene in `statues/scenes.ts`.
 
-## Ortam değişkenleri
+## Environment variables
 
-| Ad | Varsayılan | Açıklama |
+| Name | Default | Description |
 |---|---|---|
-| `DATABASE_FILE` | `data/bulutname.db` | SQLite dosyası |
-| `SITE_URL` | `http://localhost:3210` | Paylaşım kartlarındaki adres |
+| `DATABASE_FILE` | `data/nephele.db` | SQLite file |
+| `SITE_URL` | `http://localhost:3210` | Address used in share cards |
 
-## Yayına almadan önce
+## Before going live
 
-- SQLite kalıcı bir disk ister. Diski olmayan bir ortamda `VoiceRepository` arayüzünün PostgreSQL uygulaması yazılmalıdır.
-- Hız sınırı bellektedir ve `x-forwarded-for` başlığına güvenir. Uygulama, bu başlığı kendisi yazan bir vekil sunucunun arkasında çalışmalıdır.
-- Mikrofon yalnızca HTTPS üzerinde açılır (`localhost` dışında).
+- SQLite needs a persistent disk. Where there is none, write a PostgreSQL implementation of the `VoiceRepository` interface.
+- The rate limit lives in memory and trusts the `x-forwarded-for` header. Run the app behind a proxy that sets this header itself.
+- The microphone only opens over HTTPS (except on `localhost`).
 
-## Eserler
+## Artwork
 
-Hepsi kamu malı ya da CC0'dır. Tablolar kırpılmış, renkleri açılmış ve yırtılmış; heykel taramaları küçültülmüş hâldedir.
+Everything is in the public domain or CC0. The paintings are cropped, brightened and torn; the statue scans are reduced in size.
 
-| Sahne | Eser | Bulunduğu yer |
+| Scene | Work | Held by |
 |---|---|---|
-| Hera | [Rembrandt, Juno, 1662–1665 dolayları](https://commons.wikimedia.org/wiki/File:Rembrandt_61035.jpg) | Hammer Museum, Los Angeles |
-| Athena | [Athena Giustiniani, alçı döküm, KAS255](https://open.smk.dk/artwork/image/KAS255) | Statens Museum for Kunst, Kopenhag |
+| Hera | [Rembrandt, Juno, c. 1662–1665](https://commons.wikimedia.org/wiki/File:Rembrandt_61035.jpg) | Hammer Museum, Los Angeles |
+| Athena | [Athena Giustiniani, plaster cast, KAS255](https://open.smk.dk/artwork/image/KAS255) | Statens Museum for Kunst, Copenhagen |
 | Eos | [Evelyn De Morgan, Eos, 1895](https://commons.wikimedia.org/wiki/File:Eos.jpg) | Columbia Museum of Art |
-| Zeus | [Artemision Burnu'ndan Zeus ya da Poseidon, alçı döküm, KAS2100](https://open.smk.dk/artwork/image/KAS2100) | Statens Museum for Kunst, Kopenhag |
-| Artemis | [Artemis ve İfigenia, alçı döküm, KAS2207](https://open.smk.dk/artwork/image/KAS2207) | Statens Museum for Kunst, Kopenhag |
-| Afrodit | [Milo Venüsü, alçı döküm, KAS434](https://open.smk.dk/artwork/image/KAS434) | Statens Museum for Kunst, Kopenhag |
-| Eirene | [Roma dönemi mermeri, Kephisodotos'un bronzundan kopya, MS 14–68 dolayları](https://www.metmuseum.org/art/collection/search/247173) | The Metropolitan Museum of Art, New York |
+| Zeus | [Zeus or Poseidon from Cape Artemision, plaster cast, KAS2100](https://open.smk.dk/artwork/image/KAS2100) | Statens Museum for Kunst, Copenhagen |
+| Artemis | [Artemis and Iphigenia, plaster cast, KAS2207](https://open.smk.dk/artwork/image/KAS2207) | Statens Museum for Kunst, Copenhagen |
+| Aphrodite | [Venus de Milo, plaster cast, KAS434](https://open.smk.dk/artwork/image/KAS434) | Statens Museum for Kunst, Copenhagen |
+| Eirene | [Roman marble copy of a bronze by Kephisodotos, c. 14–68 CE](https://www.metmuseum.org/art/collection/search/247173) | The Metropolitan Museum of Art, New York |
