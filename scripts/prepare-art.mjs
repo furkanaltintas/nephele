@@ -330,17 +330,6 @@ const SHEETS = [
     ],
   },
   {
-    name: "athena",
-    source: "tanrilar/athena.jpg",
-    crop: { left: 400, top: 272, width: 2160, height: 2700 },
-    seed: 41,
-    sizes: godSizes,
-    cuts: [
-      { of: 0, x: 0.8, y: 0.3, angle: 74 },
-      { of: 0, x: 0.35, y: 0.8, angle: 14 },
-    ],
-  },
-  {
     name: "eos",
     source: "tanrilar/eos.jpg",
     crop: { left: 40, top: 16, width: 1040, height: 1300 },
@@ -349,40 +338,6 @@ const SHEETS = [
     cuts: [
       { of: 0, x: 0.5, y: 0.8, angle: -5 },
       { of: 0, x: 0.14, y: 0.3, angle: 82 },
-    ],
-  },
-  {
-    name: "zeus",
-    source: "tanrilar/zeus.jpg",
-    crop: { left: 930, top: 130, width: 1440, height: 1800 },
-    seed: 61,
-    sizes: godSizes,
-    cuts: [
-      { of: 0, x: 0.2, y: 0.22, angle: -58 },
-      { of: 1, x: 0.6, y: 0.8, angle: -20 },
-    ],
-  },
-  {
-    name: "artemis",
-    source: "tanrilar/artemis.jpg",
-    crop: { left: 330, top: 420, width: 2000, height: 2500 },
-    seed: 23,
-    sizes: godSizes,
-    tone: { brightness: 1.12 },
-    cuts: [
-      { of: 0, x: 0.86, y: 0.3, angle: 100 },
-      { of: 0, x: 0.4, y: 0.86, angle: 10 },
-    ],
-  },
-  {
-    name: "afrodit",
-    source: "tanrilar/afrodit.jpg",
-    crop: { left: 4540, top: 170, width: 940, height: 1175 },
-    seed: 37,
-    sizes: godSizes,
-    cuts: [
-      { of: 0, x: 0.2, y: 0.3, angle: 70 },
-      { of: 0, x: 0.7, y: 0.86, angle: -12 },
     ],
   },
 ];
