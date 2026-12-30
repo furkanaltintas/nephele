@@ -13,11 +13,6 @@ export function SiteNav({ home = false }: { home?: boolean }) {
         )}
         <ul className="flex gap-x-4 whitespace-nowrap max-sm:text-[1.2rem] sm:gap-x-6">
           <li>
-            <Link href="/#ses" className="bag">
-              Ses bırak
-            </Link>
-          </li>
-          <li>
             <Link href="/defter" className="bag">
               Defter
             </Link>

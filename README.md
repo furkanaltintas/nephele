@@ -25,7 +25,9 @@ Adres: http://localhost:3210
 
 ## Ses
 
-Gökyüzü üç kaynaktan birini dinler: üretilen rüzgâr, mikrofon ya da kendi müzik dosyan. Ses cihazda çözümlenir, sunucuya kayıt gitmez. Bir ses bırakıldığında 48 sayılık dalga biçimi, üç bandın toplamı ve istenirse bir ad kaydedilir. Sesin dağılımı hangi tanrının göğüne ait olduğunu belirler; dalgası da portreyi birleştiren alevin boyuna dönüşür.
+Gökyüzü üç kaynaktan birini dinler: üretilen rüzgâr, mikrofon ya da kendi müzik dosyan. Ses cihazda çözümlenir, sunucuya gönderilmez.
+
+Portreyi birleştiren alevin boyu Defter'deki seslerden gelir. Her ses 48 sayılık bir dalga biçimi ve üç bandın toplamı olarak saklanır; dağılımı hangi tanrının göğüne ait olduğunu belirler. İlk kurulumda altı örnek ses gelir. Yeni ses eklemek için arayüz yoktur, `POST /api/voices` uç noktası kullanılır.
 
 ## Yapı
 
@@ -36,7 +38,7 @@ Gökyüzü üç kaynaktan birini dinler: üretilen rüzgâr, mikrofon ya da kend
 | `src/modules/paper` | Yırtık kâğıt, ateş ve kıvılcımlar |
 | `src/modules/olympos` | Kapı, merdiven, avlu: geometri, gölge, yansıma |
 | `src/modules/audio` | Ses kaynakları, bant çözümleme, rüzgâr üretimi |
-| `src/modules/voices` | Bırakılan sesler: şema, API, depo, arayüz |
+| `src/modules/voices` | Defter: şema, API, depo, arayüz |
 | `src/modules/kingdoms` | Tanrılar, metinleri ve tablo künyeleri |
 
 Hikâyedeki her an `src/modules/story/timeline.ts` içinde tek bir sayıdan hesaplanır. Yeni bir tanrı eklemek için `kingdoms/index.ts` dosyasına bir kayıt ve `npm run art` ile bir tablo yeterlidir.

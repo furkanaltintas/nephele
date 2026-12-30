@@ -8,12 +8,6 @@ const IDLE = 0.55;
 const clampBeat = (b: number) => Math.min(LAST_BEAT, Math.max(0, b));
 const inside = (t: EventTarget | null, selector: string) => t instanceof Element && !!t.closest(selector);
 
-/** Küçük ekranda içi taşan kâğıt varsa önce o kayar */
-function scrolls(t: EventTarget | null, d: number) {
-  const el = t instanceof Element ? t.closest(".tek-ekran") : null;
-  return !!el && (d > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 2 : el.scrollTop > 0);
-}
-
 /**
  * Sayfa kaymaz; tekerlek, parmak ve tuşlar hikâyedeki yeri değiştirir.
  * Hareket durunca yer, yazının tam okunduğu en yakın durağa kendiliğinden oturur.
@@ -31,7 +25,7 @@ export class Journey {
     target.addEventListener(
       "wheel",
       (e) => {
-        if (e.ctrlKey || scrolls(e.target, e.deltaY)) return; // Yakınlaştırma tarayıcının işi
+        if (e.ctrlKey) return; // Yakınlaştırma tarayıcının işi
         e.preventDefault();
         const unit = e.deltaMode === 1 ? 18 : e.deltaMode === 2 ? innerHeight : 1;
         const d = Math.max(-0.32, Math.min(0.32, ((e.deltaY || e.deltaX) * unit * WHEEL) / 800));
@@ -54,7 +48,6 @@ export class Journey {
         const y = e.touches[0].clientY;
         const d = ((this.touchY - y) / innerHeight) * TOUCH;
         this.touchY = y;
-        if (scrolls(e.target, d)) return;
         this.speed = this.speed * 0.6 + d * 0.4;
         this.move(d);
       },
@@ -69,13 +62,6 @@ export class Journey {
       { signal, passive: true },
     );
     addEventListener("keydown", (e) => this.key(e), { signal });
-    const hash = () => {
-      if (location.hash !== "#ses") return;
-      this.go("ocak");
-      history.replaceState(history.state, "", location.pathname);
-    };
-    addEventListener("hashchange", hash, { signal });
-    hash();
   }
 
   dispose() {
@@ -132,7 +118,7 @@ export class Journey {
       ArrowLeft: () => this.step(-1),
       PageUp: () => this.step(-1),
       Home: () => this.go("acilis"),
-      End: () => this.go("ocak"),
+      End: () => this.go("olympos"),
     };
     if (!onControl) act[" "] = () => this.step(e.shiftKey ? -1 : 1);
     const fn = act[e.key];

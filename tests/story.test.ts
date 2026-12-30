@@ -48,6 +48,6 @@ describe("hikâye", () => {
 
   it("ilk ve son sahnenin yazısı uçlarda tam görünür", () => {
     expect(sceneText("acilis", 0)).toMatchObject({ enter: 1, leave: 0 });
-    expect(sceneText("ocak", LAST_BEAT)).toMatchObject({ enter: 1, leave: 0 });
+    expect(sceneText("olympos", LAST_BEAT)).toMatchObject({ enter: 1, leave: 0 });
   });
 });

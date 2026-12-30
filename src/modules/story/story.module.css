@@ -234,20 +234,6 @@
   opacity: 1;
 }
 
-.hearth {
-  z-index: 2;
-  position: absolute;
-  inset: 0;
-  color: var(--color-murekkep);
-  background: var(--color-kagit);
-  translate: 0 calc((1 - var(--enter, 0)) * (100% + 4rem));
-}
-.sheet {
-  touch-action: pan-y pinch-zoom;
-  height: 100%;
-  padding: clamp(4.6rem, 12vh, 7.5rem) clamp(1.25rem, 4.5vw, 5rem) 7rem;
-}
-
 .dock {
   z-index: 3;
   position: absolute;

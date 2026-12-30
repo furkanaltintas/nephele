@@ -1,9 +1,7 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { SiteNav } from "@/components/SiteNav";
-import { TornEdge } from "@/components/TornEdge";
 import { sound } from "@/modules/audio/engine";
 import { SoundDock } from "@/modules/audio/SoundDock";
 import { useSound } from "@/modules/audio/useSound";
@@ -13,8 +11,7 @@ import { Fuse } from "./Fuse";
 import { Stage } from "./stage";
 import css from "./story.module.css";
 
-/** `children` son sahnede, ocağın başında açılan kâğıda yerleşir. */
-export function StoryStage({ children }: { children: React.ReactNode }) {
+export function StoryStage() {
   const root = useRef<HTMLElement>(null);
   const sky = useRef<HTMLCanvasElement>(null);
   const paper = useRef<HTMLCanvasElement>(null);
@@ -54,15 +51,8 @@ export function StoryStage({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  /** Aynı sayfadaki "ses bırak" bağlantıları yolculuğu ocağa götürür. */
-  const toHearth = (e: React.MouseEvent) => {
-    if (!stage.current || !(e.target as Element).closest('a[href$="#ses"]')) return;
-    e.preventDefault();
-    stage.current.journey.go("ocak");
-  };
-
   return (
-    <section ref={root} className={css.root} onClickCapture={toHearth} aria-label="Bulutname hikâyesi">
+    <section ref={root} className={css.root} aria-label="Bulutname hikâyesi">
       <canvas ref={sky} className={css.canvas} aria-hidden />
       <h1 className={css.title} data-scene="acilis">
         Bulutname
@@ -110,7 +100,7 @@ export function StoryStage({ children }: { children: React.ReactNode }) {
         <div className={css.fire}>
           <h2 className={css.reveal}>Parçalar ateşle kapanır.</h2>
           <p>
-            Yarıklarda yanan alevin boyu, buraya bırakılmış seslerin dalgasından gelir
+            Yarıklarda yanan alevin boyu, Defter’deki seslerin dalgasından gelir
             {burning > 0 ? `. Şu an ateşte ${burning} ses var.` : "."}
           </p>
         </div>
@@ -144,14 +134,6 @@ export function StoryStage({ children }: { children: React.ReactNode }) {
       <div className={`${css.scene} ${css.grand} ${css.olympos}`} data-scene="olympos">
         <h2 className={css.reveal}>Olympos</h2>
         <p>Odysseia’ya göre buraya ne yağmur düşer ne kar.</p>
-        <Link href="/#ses" className="dugme">
-          Ocağa bir ses ver
-        </Link>
-      </div>
-
-      <div className={css.hearth} data-scene="ocak">
-        <TornEdge />
-        <div className={`tek-ekran ${css.sheet}`}>{children}</div>
       </div>
 
       <SiteNav home />

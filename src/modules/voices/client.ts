@@ -1,4 +1,4 @@
-import type { KingdomTotals, NewVoice, VoicePage, VoiceView } from "./schema";
+import type { VoicePage } from "./schema";
 
 async function read<T>(res: Response): Promise<T> {
   if (res.ok) return (res.status === 204 ? undefined : await res.json()) as T;
@@ -20,15 +20,8 @@ export const fetchVoices = (q: { kingdom?: string; before?: number; limit?: numb
   return call<VoicePage>(`/api/voices?${params}`);
 };
 
-export const saveVoice = (voice: NewVoice) =>
-  call<{ voice: VoiceView; totals: KingdomTotals }>("/api/voices", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(voice),
-  });
-
 export const deleteVoice = (id: number) => call<void>(`/api/voices/${id}`, { method: "DELETE" });
 
-/** Yeni ses kaydedilince sahnedeki ateşi tazeler. */
+/** Defter değişince sahnedeki ateşi tazeler. */
 export const VOICES_CHANGED = "bulutname:voices";
 export const announceVoices = () => dispatchEvent(new Event(VOICES_CHANGED));

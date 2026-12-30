@@ -12,7 +12,7 @@ import type { RGB } from "@/modules/sky/renderer";
 const GOD_FROM = 2.05;
 const GOD_BEATS = 1.05;
 
-export type SceneId = "acilis" | "kura" | KingdomId | "birlesme" | "yanis" | "nephele" | "kapi" | "avlu" | "olympos" | "ocak";
+export type SceneId = "acilis" | "kura" | KingdomId | "birlesme" | "yanis" | "nephele" | "kapi" | "avlu" | "olympos";
 
 export interface Scene {
   id: SceneId;
@@ -38,7 +38,6 @@ export const SCENES: readonly Scene[] = after(
     ["kapi", "Olympos’un kapısı", 1.7],
     ["avlu", "Eirene’nin avlusu", 1.4],
     ["olympos", "Olympos", 1.2],
-    ["ocak", "Hestia’nın ocağı", 0.8],
   ],
   0,
 );
@@ -143,8 +142,7 @@ const CAMERA: Key<readonly [number, number, number]>[] = [
   [A + 0.5, [0, 1.75, 2.2]],
   [A + 1.1, [0.9, 1.9, 5.6]],
   [O + 0.4, [0.5, 5.4, 9.6]],
-  [O + 1.1, [0, 8.6, 13.5]],
-  [LAST_BEAT, [0, 9.2, 15]],
+  [LAST_BEAT, [0, 8.6, 13.5]],
 ];
 const AIM: Key<readonly [number, number, number]>[] = [
   [K - 0.4, [0, 5.4, 0]],
@@ -154,8 +152,7 @@ const AIM: Key<readonly [number, number, number]>[] = [
   [A + 0.5, [0, 2.9, 20]],
   [A + 1.1, [0, 2.9, 25]],
   [O + 0.4, [0, 6.4, 34]],
-  [O + 1.1, [0, 10.6, 44]],
-  [LAST_BEAT, [0, 11.2, 46]],
+  [LAST_BEAT, [0, 10.6, 44]],
 ];
 
 export interface Frame {
@@ -240,7 +237,7 @@ export function sampleStory(beat: number, view: number): Frame {
       fire: track([[F, 0], [F + 0.4, 0.8], [B + 0.3, 1], [N, 0]], beat) + track([[K, 0], [K + 0.6, 0.25], [A + 0.4, 0]], beat),
       rain: sky.rain * outdoors,
     },
-    night: (beat > scene("artemis").from + 0.1 && beat < scene("artemis").to) || (beat > F + 0.25 && beat < scene("ocak").from + 0.2),
+    night: (beat > scene("artemis").from + 0.1 && beat < scene("artemis").to) || beat > F + 0.25,
   };
 }
 

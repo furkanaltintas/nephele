@@ -9,7 +9,7 @@ import { listVoices } from "@/modules/voices/server/service";
 
 export const metadata: Metadata = {
   title: "Defter",
-  description: "Bulutname’ye bırakılmış bütün sesler ve ait oldukları gökler.",
+  description: "Portreyi birleştiren ateşi besleyen sesler ve ait oldukları gökler.",
 };
 
 async function LedgerData() {
@@ -23,7 +23,7 @@ export default function LedgerPage() {
     <Page>
       <h1 className="text-(length:--text-baslik) font-bold">Defter</h1>
       <p className="mt-3 mb-5 max-sm:text-kucuk">
-        Ocaktaki bütün sesler. Çal dediğinde kaydın kendisini değil, dalgasının tanrısının perdesindeki hâlini duyarsın.
+        Portreyi birleştiren ateşi bu sesler besler. Çal dediğinde sesin dalgasını, tanrısının perdesinde duyarsın.
       </p>
       <Suspense fallback={<p>Defter açılıyor…</p>}>
         <LedgerData />

@@ -5,7 +5,7 @@ import { KINGDOMS, OTHER_ART } from "@/modules/kingdoms";
 
 export const metadata: Metadata = {
   title: "Künye",
-  description: "Bulutname’deki tabloların kaynakları, gerçek ile kurgunun sınırı ve kayıtlarının nasıl saklandığı.",
+  description: "Bulutname’deki tabloların kaynakları, gerçek ile kurgunun sınırı ve sesine ne olduğu.",
 };
 
 const [hera, eirene] = OTHER_ART;
@@ -28,13 +28,8 @@ const story = (
 
 const privacy = (
   <div className="grid max-w-[110ch] gap-x-16 gap-y-4 md:grid-cols-2">
-    <p>
-      Mikrofon yalnızca sen açınca çalışır. Ses cihazında çözümlenir, sunucuya kayıt gönderilmez. “Ateşe ver” dediğinde kırk sekiz
-      sayıdan oluşan dalga biçimi, üç bandın toplamı ve yazdığın ad gider.
-    </p>
-    <p>
-      Kendi sesini silebilmen için tarayıcına rastgele bir anahtar çerezi bırakılır. Çerezi silersen o sesleri artık kaldıramazsın.
-    </p>
+    <p>Mikrofon yalnızca sen açınca çalışır. Ses cihazında çözümlenir; kaydedilmez, sunucuya gönderilmez.</p>
+    <p>Kendi müziğini seçersen dosya yalnızca tarayıcında çalınır, hiçbir yere yüklenmez.</p>
   </div>
 );
 
